@@ -164,8 +164,11 @@ function marcarVendidos_(teste) {
   });
 
   var naoAchou = [], marcou = 0, jaTinha = 0, lin = 0, parou = false;
+  var naoPorSS = {};   // cada planilha guarda os SEUS não-encontrados, para ir na própria aba
   for (var s = 0; s < fontes.length && !parou; s++) {
-    var aba = fontes[s].aba, ultima = aba.getLastRow();
+    var aba = fontes[s].aba, ssId = fontes[s].ss.getId();
+    if (!naoPorSS[ssId]) naoPorSS[ssId] = { ss: fontes[s].ss, linhas: [] };
+    var ultima = aba.getLastRow();
     if (ultima < VENDAS_LIN_INI) continue;
     var vals = aba.getRange(VENDAS_LIN_INI, 1, ultima - VENDAS_LIN_INI + 1, Math.max(VENDAS_COL_DATA, VENDAS_COL_IMEI)).getValues();
     for (var i = 0; i < vals.length; i++) {
@@ -176,7 +179,7 @@ function marcarVendidos_(teste) {
       var data = formataData_(vals[i][VENDAS_COL_DATA - 1]);
       var txt = 'Vendido' + (data ? ' ' + data : '');
       var achados = idx[imei];
-      if (!achados || !achados.length) { naoAchou.push([imei, data || '']); continue; }
+      if (!achados || !achados.length) { naoAchou.push([imei, data || '']); naoPorSS[ssId].linhas.push([imei, data || '']); continue; }
       achados.forEach(function (a) {
         if (a.ja && /vendido/i.test(a.ja)) { jaTinha++; return; }
         if (!teste) { var f = {}; f[a.campo] = txt; vdFeishu_('PUT', '/bitable/v1/apps/' + app + '/tables/' + a.tid + '/records/' + a.rid, { fields: f }); }
@@ -185,7 +188,8 @@ function marcarVendidos_(teste) {
     }
   }
 
-  if (!teste) escreveNaoEncontrados_(fontes[0].ss, naoAchou);
+  // cada planilha recebe a aba "Não encontrados Feishu" só com os seus, sempre atualizada
+  if (!teste) Object.keys(naoPorSS).forEach(function (id) { escreveNaoEncontrados_(naoPorSS[id].ss, naoPorSS[id].linhas); });
 
   console.log((teste ? 'TESTE (nada gravado): ' : '') + lin + ' vendas lidas em ' + fontes.length + ' planilha(s) · ' +
     marcou + (teste ? ' seriam marcadas' : ' marcadas') + ' como Vendido na Base (' + tabelas.map(function (t) { return t.nome; }).join(', ') + ') · ' +
