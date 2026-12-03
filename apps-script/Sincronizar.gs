@@ -6,7 +6,7 @@
  */
 const SUPABASE_URL = 'https://crhkkumzfgayysgcnlhe.supabase.co';
 const FORMS = [
-  { nome: 'Controle de Mesas', id: '1_SYs6plPs8T-8vsG_ZEOb3O_niz6GkHjL9eoNyK5oXU', aba: 'Respostas ao formulário 1', prefixo: '', notas: [27, 28] },
+  { nome: 'Controle de Mesas', id: '1_SYs6plPs8T-8vsG_ZEOb3O_niz6GkHjL9eoNyK5oXU', aba: 'Respostas ao formulário 1', prefixo: '', notas: [] },
   { nome: 'Checklist Fast/Operadoras', id: '1JesHMataw8iB-abJpNBCK_MuKXlqwOs8Sn2a6NVv-3E', aba: 'Respostas ao formulário 1', prefixo: 'F2|', notas: [] },
 ];
 const ABA_REVISAO = 'Revisão';
@@ -35,6 +35,7 @@ function sincronizar() {
       if (!sh) return;
       const v = sh.getDataRange().getDisplayValues();
       const header = v[0] || [];
+      const colProm = header.findIndex((h, i) => i >= 9 && /promotor/i.test(String(h || ''))); // "Essa Loja Possui Promotor?" (achada pelo nome, não pela posição)
       for (let r = 1; r < v.length; r++) {
         const row = v[r];
         const carimbo = String(row[0] || '').trim();
@@ -55,12 +56,21 @@ function sincronizar() {
           canal: String(row[4] || '').trim(), loja_raw: loja, loja: codigo_(loja), uf: String(row[6] || '').trim().toUpperCase(),
           produtos: String(row[7] || '').trim(), mesa: String(row[8] || '').trim(),
           notas: F.notas.map((i) => String(row[i] || '').trim()).filter(String).join(' · '),
+          promotor_tipo: colProm >= 0 ? tipoPromotor_(row[colProm]) : null,
           fotos: fotos, atualizado_em: new Date().toISOString(),
         });
       }
     });
     for (let i = 0; i < envios.length; i += 200) {
-      supa_('POST', '/rest/v1/envios?on_conflict=key', envios.slice(i, i + 200), { Prefer: 'resolution=merge-duplicates,return=minimal' });
+      try {
+        supa_('POST', '/rest/v1/envios?on_conflict=key', envios.slice(i, i + 200), { Prefer: 'resolution=merge-duplicates,return=minimal' });
+      } catch (err) {
+        // banco ainda sem a coluna promotor_tipo: segue sem ela (nada para de funcionar)
+        if (!/promotor_tipo/.test(String(err && err.message || err))) throw err;
+        envios.forEach((e) => { delete e.promotor_tipo; });
+        console.log('Coluna promotor_tipo não existe no Supabase — rode o SQL do promotor. Sincronizando sem ela.');
+        supa_('POST', '/rest/v1/envios?on_conflict=key', envios.slice(i, i + 200), { Prefer: 'resolution=merge-duplicates,return=minimal' });
+      }
     }
 
     // 1b) linhas que mudaram de lugar ou foram apagadas na planilha de respostas:
@@ -206,6 +216,16 @@ function parseData_(s) {
   const m = String(s || '').match(/(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})(?::(\d{2}))?/);
   return m ? new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +(m[6] || 0)) : null;
 }
+// resposta do Forms "Essa Loja Possui Promotor?" → Fixo / Híbrido / Sem promotor
+function tipoPromotor_(v) {
+  const t = String(v || '').trim(); if (!t) return null;
+  const u = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (/hibrid/.test(u)) return 'Híbrido';
+  if (/fixo/.test(u)) return 'Fixo';
+  if (/nao tem|sem promotor|^nao\b|nenhum/.test(u)) return 'Sem promotor';
+  return t;
+}
+
 function driveIds_(v) {
   const out = [];
   String(v || '').split(/[,\s]+/).forEach((p) => {

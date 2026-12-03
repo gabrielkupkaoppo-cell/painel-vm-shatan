@@ -645,7 +645,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       await ready;
       const w = frame.contentWindow, doc = frame.contentDocument;
       const upd = doc.getElementById('upd'); if (upd) upd.textContent = 'Dados atualizados em ' + (quando ? fmtEm(quando) : fmtD10(d.atualizado)) + ' · 数据更新于 ' + (quando ? fmtEm(quando) : fmtD10(d.atualizado)) + (isAdmin() ? fonte + ' (atualiza a cada 10 min)' : '');
-      await carregarFotosAprov();
+      await Promise.all([carregarFotosAprov(), carregarPromotores()]);
       ajustes = await api('/rest/v1/lojas_ajustes?select=*&order=em.desc').catch(() => []) || [];
       const disp = new Set(ajustes.filter((a) => (a.tipo || 'dispensa') === 'dispensa').map((a) => a.chave));
       const notas = {}; ajustes.filter((a) => a.tipo === 'nota').forEach((a) => { notas[a.chave] = a; });
@@ -653,6 +653,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       dispLojas = (d.lojas || []).filter((l) => disp.has(chaveLoja(l))).map((l) => { const a = ajPor[chaveLoja(l)];
         return Object.assign({}, l, { observacao: '⛔ ' + a.motivo + (a.obs ? ': ' + a.obs : '') + ' · ' + fmtEm(a.em) + (a.por_email ? ' · ' + a.por_email : '') }); });
       const lojasVis = (d.lojas || []).filter((l) => !disp.has(chaveLoja(l))).map((l) => {
+        const pm = promotorDe(l); if (pm) l = Object.assign({}, l, { prom_tipo: pm.tipo, prom_nome: pm.nome, prom_data: pm.data.toISOString().slice(0, 10) });
         const n = notas[chaveLoja(l)]; if (!n) return l;
         const txt = '📝 ' + n.motivo + (n.obs ? ': ' + n.obs : '');
         return Object.assign({}, l, { nota_site: txt, observacao: txt + (l.observacao ? ' · ' + l.observacao : '') });
@@ -680,6 +681,23 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       fotosAprov = idx;
     } catch (e) { fotosAprov = new Map(); }
   }
+  // ---------- promotor da loja (pergunta "Essa Loja Possui Promotor?" dos 2 Forms) ----------
+  // vale a resposta mais recente da loja; o nome é de quem respondeu (Fixo/Híbrido = o promotor)
+  let promotores = new Map();
+  async function carregarPromotores() {
+    try {
+      const lista = await api('/rest/v1/rpc/promotores_lojas', { method: 'POST', body: {} });
+      const idx = new Map();
+      (lista || []).filter((e) => e.promotor_tipo).forEach((e) => {
+        const c = canalNorm(e.canal), d = new Date(e.data);
+        const v = { tipo: e.promotor_tipo, nome: e.promotor_tipo === 'Sem promotor' ? '' : String(e.nome || '').trim().replace(/\s+/g, ' '), data: d };
+        [c + '|' + normCod(e.loja_raw), c + '|#' + digCod(e.loja_raw)].forEach((k) => { const cur = idx.get(k); if (!cur || d > cur.data) idx.set(k, v); });
+      });
+      promotores = idx;
+    } catch (e) { promotores = new Map(); }   // banco ainda sem a função: a coluna só fica vazia
+  }
+  const promotorDe = (l) => promotores.get(l.canal + '|' + normCod(l.codigo)) || (l.codigo ? promotores.get(l.canal + '|#' + digCod(l.codigo)) : null) || null;
+
   window.VMFOTOS = {
     buscar(loja) {
       if (!fotosAprov) return null;

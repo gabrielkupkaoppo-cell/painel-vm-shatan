@@ -242,6 +242,8 @@ window.VMCRYPTO = (function () {
 .vm-donut{flex:0 0 auto;width:min(100%,220px);min-height:0}
 .vm-legend-col{flex-direction:column;gap:var(--cds-gap-sm)}
 .vm-legend-col b{color:var(--color-fg);font-weight:600;font-variant-numeric:tabular-nums}
+.vm-table td.prom .prom-nome{font-size:12px;margin-top:3px;line-height:1.25}
+.vm-table td.prom.mute{color:var(--color-fg-muted,#888)}
 .vm-table tbody tr{cursor:pointer}
 .vm-table tbody tr:hover td{background:color-mix(in srgb,var(--color-fg) 5%,transparent)}
 .vm-table tbody tr.sel td{background:color-mix(in srgb,var(--color-fg) 9%,transparent)}
@@ -418,6 +420,7 @@ window.VMCRYPTO = (function () {
           <th data-field="ultima_foto" class="hide-sm"><button class="vm-sort" data-k="ultima_foto" type="button">Última foto<span class="zh">最近照片</span></button></th>
           <th data-field="dias_sem_foto" class="num"><button class="vm-sort" data-k="dias_sem_foto" type="button">Dias<span class="zh">天数</span></button></th>
           <th data-field="situacao"><button class="vm-sort" data-k="situacao" type="button">Situação<span class="zh">状态</span></button></th>
+          <th data-field="prom_tipo"><button class="vm-sort" data-k="prom_tipo" type="button">Promotor<span class="zh">促销员</span></button></th>
           <th data-field="observacao" class="hide-sm"><button class="vm-sort" data-k="observacao" type="button">Anotação<span class="zh">备注</span></button></th>
         </tr></thead>
         <tbody></tbody>
@@ -1065,7 +1068,7 @@ dash.calc('apontamentos', {
   if (window.VM_SITE) {
     const bx = $('#vm-baixar'); bx.hidden = false;
     bx.addEventListener('click', () => {
-      const cols = [['codigo','Código'],['loja','Loja'],['canal','Canal'],['uf','UF'],['cidade','Cidade'],['regiao','Regional'],['classe','Classe'],['promotor','Promotor'],['mesas','Mesas'],['fotos','Fotos'],['ultima_foto','Última foto'],['dias_sem_foto','Dias sem foto'],['situacao','Situação'],['apontamento','Apontamento'],['observacao','Anotação']];
+      const cols = [['codigo','Código'],['loja','Loja'],['canal','Canal'],['uf','UF'],['cidade','Cidade'],['regiao','Regional'],['classe','Classe'],['promotor','Promotor (Feishu)'],['prom_tipo','Promotor (Forms)'],['prom_nome','Nome do promotor'],['mesas','Mesas'],['fotos','Fotos'],['ultima_foto','Última foto'],['dias_sem_foto','Dias sem foto'],['situacao','Situação'],['apontamento','Apontamento'],['observacao','Anotação']];
       const esc = (v) => { const t = v == null || v === '-' ? '' : String(v); return /[;"\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
       const linhas = [cols.map((c) => c[1]).join(';')].concat(filtrados.map((r) => cols.map((c) => esc(r[c[0]])).join(';')));
       const blob = new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
@@ -1114,10 +1117,10 @@ dash.calc('apontamentos', {
     const fonte = DISP ? ((adminPai() && adminPai().dispensadas()) || []).filter((r) => !MULTI || !selCanais || selCanais.has(r.canal)).map((r) => Object.assign({ situacao_real: 'Dispensadas' }, r)) : lastRows;
     const rows = fonte.filter((r) => (DISP || noCanal(r.canal, p.canal)) && (p.regiao === 'Todas' || r.regiao === p.regiao) && (DISP ||
       (p.situacao === 'Todas' || r.situacao === p.situacao || (p.situacao === 'Antiga' && r.dias_sem_foto != null && r.dias_sem_foto >= DIAS_ALERTA))) &&
-      (!q || [r.codigo, r.loja, r.cidade, r.observacao, r.uf, r.canal].join(' ').toLowerCase().includes(q)));
+      (!q || [r.codigo, r.loja, r.cidade, r.observacao, r.uf, r.canal, r.prom_tipo, r.prom_nome].join(' ').toLowerCase().includes(q)));
     const numeric = ['mesas', 'fotos', 'dias_sem_foto'].includes(sortKey);
     const nv = (v) => v == null ? -1 : v;
-    rows.sort((a, b) => numeric ? (nv(a[sortKey]) - nv(b[sortKey])) * sortDir : String(a[sortKey]).localeCompare(String(b[sortKey]), 'pt-BR') * sortDir || a.loja.localeCompare(b.loja));
+    rows.sort((a, b) => numeric ? (nv(a[sortKey]) - nv(b[sortKey])) * sortDir : String(a[sortKey] == null ? '' : a[sortKey]).localeCompare(String(b[sortKey] == null ? '' : b[sortKey]), 'pt-BR') * sortDir || a.loja.localeCompare(b.loja));
     document.querySelectorAll('#tabela th').forEach((th) => {
       const k = th.querySelector('.vm-sort').dataset.k;
       th.setAttribute('aria-sort', k === sortKey ? (sortDir > 0 ? 'ascending' : 'descending') : 'none');
@@ -1146,6 +1149,12 @@ dash.calc('apontamentos', {
         bd.addEventListener('keydown', (ev) => ev.stopPropagation());
         td.appendChild(bd);
       }
+      { const tdp = tr.insertCell(); tdp.className = 'prom';
+        if (r.prom_tipo) {
+          const sp = document.createElement('span'); sp.className = 'vm-pill ' + (r.prom_tipo === 'Fixo' ? 'ok' : r.prom_tipo === 'Híbrido' ? 'warn' : 'mute'); sp.textContent = r.prom_tipo; tdp.appendChild(sp);
+          if (r.prom_nome) { const nm = document.createElement('div'); nm.className = 'prom-nome'; nm.textContent = r.prom_nome; tdp.appendChild(nm); }
+          tdp.title = 'Resposta do Forms em ' + fmtData(r.prom_data);
+        } else { tdp.textContent = '—'; tdp.classList.add('mute'); tdp.title = 'Ainda sem resposta no Forms'; } }
       c(r.observacao, 'obs hide-sm');
     });
     $('#vm-count').textContent = num.format(rows.length) + (rows.length === 1 ? ' loja' : ' lojas');
