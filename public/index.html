@@ -192,6 +192,26 @@ body{background:linear-gradient(#f3faf6,#ffffff 320px) no-repeat,#fff;padding-to
 h1{color:var(--accent)} h2{color:var(--accent)}
 .users,.count,.nv,.card,.item{border-color:var(--line)}
 .count{border-left:4px solid var(--accent);box-shadow:0 1px 3px rgba(10,122,74,.06)}
+.cic{background:var(--panel,#fff);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:12px 0;display:flex;flex-direction:column;gap:14px}
+.cic-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end}
+.cic-eye{font-size:.72rem;font-weight:700;color:var(--accent);letter-spacing:.05em;text-transform:uppercase}
+.cic h3{margin:2px 0;font-size:1.35rem}
+.cic-big{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.cic-pct{font-size:3.2rem;font-weight:700;line-height:1;color:var(--accent)}
+.cic-bar{display:flex;height:20px;border-radius:999px;overflow:hidden;background:#eef1ef}
+.cic-bar i{display:block;height:100%}
+.cic-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem}
+.cic-leg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.cic-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;flex:1 1 320px}
+.cic-k{background:#f7f9f8;border-radius:10px;padding:10px 12px}.cic-k b{display:block;font-size:1.35rem}.cic-k span{font-size:.78rem;color:var(--muted)}
+.cic-k.bom{background:#eaf6ef}.cic-k.ruim{background:#fde8e8}.cic-k.esp{background:#fff7e3}
+.cic-row{display:flex;flex-wrap:wrap;gap:14px}.cic-row>div{flex:1 1 380px;min-width:0}
+.cic-adm{background:#1b1f1d;color:#fff;border-radius:14px;padding:16px 18px;margin:12px 0;display:flex;flex-direction:column;gap:12px}
+.cic-adm .note{color:#c7d0cb}.cic-adm .btn{background:transparent;color:#fff;border-color:#5d6a63}.cic-adm .btn.go{background:#2e9a5e;border-color:#2e9a5e}.cic-adm .btn.warn{color:#ffd36b;border-color:#e0a100}
+.cic-adm .cic-k{background:#2a302d}.cic-adm .cic-k span{color:#c7d0cb}
+dialog.cic-dlg{border:0;border-radius:16px;padding:22px;max-width:520px;width:calc(100% - 32px)}dialog.cic-dlg::backdrop{background:rgba(27,31,29,.45)}
+dialog.cic-dlg label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:.9rem}
+@media (max-width:640px){#r-corpo thead{display:none}#r-corpo tr{display:block;border-top:1px solid var(--line);padding:10px 12px}#r-corpo td{display:block;border:0;padding:2px 0}.cic-pct{font-size:2.6rem}}
 .users{box-shadow:0 1px 3px rgba(10,122,74,.06)}
 .users thead th,.users table th{background:var(--accent-soft);color:var(--accent)}
 .btn{border-color:var(--accent);color:var(--accent)} .btn:hover{background:var(--accent-soft)}
@@ -388,7 +408,8 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     <div><button class="btn" type="button" id="r-link" hidden>🔗 Link público · 分享链接</button> <button class="btn" type="button" id="r-copy">Copiar tudo · 复制</button> <button class="btn" type="button" id="r-csv">Baixar lista · 下载</button></div></div>
   <div class="users" id="r-link-box" style="padding:12px 14px;margin:10px 0" hidden></div>
   <div class="msg" id="r-msg" role="status" hidden></div>
-  <div class="bar"><select id="r-reg" aria-label="Estado" hidden></select> <select id="r-canal" aria-label="Canal"></select> <select id="r-tipo" aria-label="Mostrar"><option value="">Pendentes e apontamentos · 全部</option><option value="v">Só foto pendente · 未上传</option><option value="a">Só com apontamento · 有问题</option></select> <span class="note" id="r-upd"></span></div>
+  <div class="bar"><select id="r-reg" aria-label="Estado" hidden></select> <select id="r-canal" aria-label="Canal"></select> <select id="r-tipo" aria-label="Mostrar"><option value="">Pendentes e apontamentos · 全部</option><option value="v">Só foto pendente · 未上传</option><option value="a">Só com apontamento · 有问题</option></select> <select id="r-prom" aria-label="Tipo de promotor"><option value="">Promotor: todos · 全部</option><option value="Fixo">Fixo · 固定</option><option value="Híbrido">Híbrido · 兼职</option><option value="Sem promotor">Sem promotor · 无</option><option value="-">Não respondeu · 未回答</option></select> <span class="note" id="r-upd"></span></div>
+  <div id="r-ciclo"></div>
   <div class="users" id="r-graf" style="padding:12px 14px;margin:12px 0"></div>
   <div class="counts" id="r-kpis"></div>
   <div id="r-corpo"></div>
@@ -1179,6 +1200,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       if (n !== resumoReq) return;
       if (PUB && !r) { msg.hidden = false; msg.textContent = 'Não consegui carregar o Resumo. Tente de novo em instantes. · 加载失败'; return; }
       if (!promotoresOk && !PUB) await carregarPromotores();
+      await carregarCiclos();
       if (n !== resumoReq) return;
       resumo = r; msg.hidden = true; renderResumo();
     } catch (e) { msg.hidden = false; msg.textContent = errMsg(e); }
@@ -1209,7 +1231,13 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     sc.replaceChildren(new Option('Todos os canais · 全部渠道', ''), ...cns.map((c) => new Option(c, c))); sc.value = cns.includes(cur) ? cur : '';
     const fc = canaisDe('r-canal');
     const tp = $('#r-tipo').value;   // '' = as duas listas · 'v' = só foto pendente · 'a' = só apontamento
-    const R = [] /* reprovadas não entram no Resumo (ficam no histórico de cada envio) */, A = tp === 'v' ? [] : apont.filter((l) => okCanal(fc, l.canal)), V = tp === 'a' ? [] : velhas.filter((l) => okCanal(fc, l.canal));
+    const fp = $('#r-prom').value;   // tipo de promotor ('-' = não respondeu)
+    const okProm = (l) => { if (!fp) return true; const pm = promotorDe(l); return fp === '-' ? !pm : !!pm && pm.tipo === fp; };
+    const cic = cicloAtivo();
+    if (cic) { renderCiclo(cic, lojas, lojaDe, ap, fc, tp, okProm); return; }
+    $('#r-ciclo').replaceChildren(); $('#r-graf').hidden = false;
+    if (isAdmin() && ciclos) $('#r-ciclo').appendChild(cicloAdminBloco(null));
+    const R = [] /* reprovadas não entram no Resumo (ficam no histórico de cada envio) */, A = tp === 'v' ? [] : apont.filter((l) => okCanal(fc, l.canal) && okProm(l)), V = tp === 'a' ? [] : velhas.filter((l) => okCanal(fc, l.canal) && okProm(l));
     resumoVisivel = { R, A, V, lojaDe };
     desenharMesasCanal(lojas.filter((l) => okCanal(fc, l.canal)), lojaDe, aguarda);   // toda loja da matriz do Feishu = 1 mesa
     const k = $('#r-kpis'); k.replaceChildren(); k.hidden = true;
@@ -1217,19 +1245,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       const d = el('button', 'count ' + c); d.type = 'button'; d.style.textAlign = 'left'; d.style.cursor = 'pointer'; d.append(el('b', null, String(v)), el('span', null, t));
       d.addEventListener('click', () => { const s0 = document.getElementById(id); if (s0) s0.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); k.appendChild(d); });
     const box = $('#r-corpo'); box.replaceChildren(); resumoTextos = [];
-    const secao = (id, titulo, cols, linhas, vazio) => {
-      const sec = el('div', 'users'); sec.id = id; sec.style.marginTop = '18px';
-      const h = el('div'); h.style.cssText = 'padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap'; h.appendChild(el('b', null, titulo + ' — ' + linhas.length)); sec.appendChild(h);
-      // texto para colar no WhatsApp / Feishu (lido antes de as etiquetas irem para a tabela)
-      const txtCel = (v) => (v instanceof Node ? [...v.childNodes].map((n) => n.textContent.trim()).filter(Boolean).join(', ') : String(v == null ? '' : v).trim());
-      const txt = '*' + titulo.split(' · ')[0] + ' — ' + linhas.length + '*' + (linhas.length ? '\n' + linhas.map((cells) => '• ' + cells.map((v, i) => { if (/^Fotos/.test(cols[i])) return ''; const t = txtCel(v); return !t || t === '—' ? '' : i < 2 ? t : cols[i] + ': ' + t; }).filter(Boolean).join(' — ')).join('\n') : '');
-      resumoTextos.push(txt);
-      if (linhas.length) { const cp = el('button', 'btn', 'Copiar lista · 复制'); cp.type = 'button'; cp.addEventListener('click', () => copiarTxt(cp, txt)); h.appendChild(cp); }
-      if (!linhas.length) { sec.appendChild(el('p', 'note', vazio)); sec.lastChild.style.padding = '0 12px 12px'; box.appendChild(sec); return; }
-      const t = el('table'); const th = el('thead'); const tr0 = el('tr'); cols.forEach((c) => tr0.appendChild(el('th', null, c))); th.appendChild(tr0); t.appendChild(th);
-      const tb = el('tbody'); linhas.forEach((cells) => { const tr = el('tr'); cells.forEach((v) => { const td = el('td'); if (v instanceof Node) td.appendChild(v); else td.textContent = v == null ? '' : String(v); tr.appendChild(td); }); tb.appendChild(tr); });
-      t.appendChild(tb); sec.appendChild(t); box.appendChild(sec);
-    };
+    const secao = secaoResumo(box);
     const pills = (arr) => { const f = document.createDocumentFragment(); arr.forEach((p) => f.appendChild(el('span', 'pb', p))); return f; };
     const nomeL = (l) => l.canal + ' ' + l.codigo + ' · ' + titulo(l.loja);
     const ordUF = (a, b) => String(a.uf || '').localeCompare(String(b.uf || ''));
@@ -1323,6 +1339,219 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     });
     return b;
   }
+
+  // ---------- ciclo de fotos (ex.: 45 dias) ----------
+  // Enquanto não há ciclo ativo, o Resumo fica como sempre. Com ciclo: só contam fotos enviadas a partir do início,
+  // a lista de lojas é a congelada no início (ciclo.base) e cada loja fica OK / com apontamento / aguardando / reprovada / pendente.
+  let ciclos = null, cicloFechando = false;
+  async function carregarCiclos() {
+    try { ciclos = (PUB ? await apiPub('/rest/v1/ciclos?select=*&order=inicio.desc', {}) : await api('/rest/v1/ciclos?select=*&order=inicio.desc')) || []; }
+    catch (e) { ciclos = null; }   // banco ainda sem a tabela: Resumo normal
+  }
+  const DIA = 864e5;
+  const iniDe = (c) => new Date(c.inicio + 'T00:00:00-03:00');
+  const fimDe = (c) => new Date(c.fim + 'T23:59:59-03:00');
+  const cicloAtivo = () => (ciclos || []).find((c) => c.status === 'ativo') || null;
+  const fmtDia = (d) => d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  // situação de cada loja no ciclo, a partir dos dados do Resumo (aprovados / aguardando / reprovados)
+  function statsCiclo(c, res, pool, match) {
+    const R = c.regras || {}, ini = iniDe(c), base = new Set(c.base || []), fora = new Set(c.fora || []);
+    const L = pool.filter((l) => base.has(l.id) || (R.novas && !fora.has(l.id)));
+    const ult = (lista) => { const m = new Map(); (lista || []).forEach((e) => { const d = new Date(e.data); if (d < ini) return; const l = match(e.canal, e.loja_raw); if (!l) return; const cur = m.get(l.id); if (!cur || d > cur.d) m.set(l.id, { d, e }); }); return m; };
+    const ap = ult(res.aprovados), ag = ult(res.aguardando), rp = ult(res.reprovados);
+    const st = new Map();
+    L.forEach((l) => { st.set(l.id, ap.has(l.id) ? (apsR(l).length ? 'a' : 'o') : ag.has(l.id) ? 'w' : rp.has(l.id) ? 'r' : 'p'); });
+    const conta = (lst) => { const t = { n: lst.length, o: 0, a: 0, w: 0, r: 0, p: 0 }; lst.forEach((l) => { t[st.get(l.id)]++; }); t.c = t.o + (R.apontNaoConclui ? 0 : t.a); t.pct = t.n ? Math.round(t.c * 100 / t.n) : 0; t.semAp = (t.o + t.a) ? Math.round(t.o * 100 / (t.o + t.a)) : 0; return t; };
+    return { L, st, ap, ag, rp, conta };
+  }
+  function matcher(pool) {
+    return (canal, raw) => { const c = canalNorm(canal), n = numDe(raw); if (!n) return null; const cand = pool.filter((l) => l.canal === c && (codN(l.codigo) === codN(raw) || digL(l.codigo) === n)); return cand.length === 1 ? cand[0] : (cand.find((l) => codN(l.codigo) === codN(raw)) || cand[0] || null); };
+  }
+  const poolCiclo = (c, res) => (c.regras && c.regras.todas) ? (res.lojas || []) : (res.lojas || []).filter(noResumo);
+  function renderCiclo(c, lojasRes, lojaDe0, ap, fc, tp, okProm) {
+    const box = $('#r-ciclo'); box.replaceChildren(); $('#r-graf').hidden = true;
+    const pool = poolCiclo(c, resumo), match = matcher(pool);
+    const S = statsCiclo(c, resumo, pool, match);
+    const dur = Math.max(1, Math.round((fimDe(c) - iniDe(c)) / DIA)), agora = new Date();
+    const dia = Math.min(dur, Math.max(1, Math.floor((agora - iniDe(c)) / DIA) + 1));
+    const acabou = agora > fimDe(c);
+    if (acabou && isAdmin() && (c.regras || {}).fechaAuto !== false && !cicloFechando) { fecharCiclo(c, true); }
+    const Lf = S.L.filter((l) => okCanal(fc, l.canal) && okProm(l));
+    const T = S.conta(Lf), esperado = Math.round(dia * 100 / dur), dif = T.pct - esperado;
+    if (isAdmin()) box.appendChild(cicloAdminBloco(c, S));
+    // bloco principal (só números: nada de texto vindo dos dados aqui)
+    const card = el('div', 'cic');
+    const top = el('div', 'cic-top'); const tt = el('div');
+    tt.append(el('div', 'cic-eye', 'Ciclo de fotos · 拍照周期'), el('h3', null, acabou ? 'Ciclo encerrado em ' + fmtDia(fimDe(c)) : 'Dia ' + dia + ' de ' + dur + ' · faltam ' + (dur - dia) + ' dias'),
+      el('span', 'note', 'Início ' + fmtDia(iniDe(c)) + ' · fim ' + fmtDia(fimDe(c)) + ' · só valem fotos enviadas a partir do início do ciclo · 仅计算周期内照片'));
+    top.appendChild(tt); card.appendChild(top);
+    const big = el('div', 'cic-big'); const esq = el('div'); esq.style.cssText = 'flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:8px';
+    const l1 = el('div'); l1.style.cssText = 'display:flex;align-items:baseline;gap:10px;flex-wrap:wrap'; l1.append(el('span', 'cic-pct', T.pct + '%'), el('span', null, 'das lojas concluídas · ' + T.c + ' de ' + T.n + ' · 已完成'));
+    const bar = el('div', 'cic-bar'); const COR = { o: '#2e9a5e', a: '#d64545', w: '#e0a100' };
+    [['o', T.o], ['a', T.a], ['w', T.w]].forEach(([k, v]) => { if (!v || !T.n) return; const i = el('i'); i.style.width = (v * 100 / T.n) + '%'; i.style.background = COR[k]; bar.appendChild(i); });
+    const leg = el('div', 'cic-leg');
+    [['#2e9a5e', 'OK · 合格', T.o], ['#d64545', 'Com apontamento · 有问题', T.a], ['#e0a100', 'Aguardando aprovação · 待审核', T.w], ['#9aa39e', 'Pendente · 未上传', T.p + T.r]].forEach(([cor, t, v]) => { const sp = el('span'); const b = el('b'); b.style.background = cor; sp.append(b, document.createTextNode(t + ' ' + v)); leg.appendChild(sp); });
+    esq.append(l1, bar, leg);
+    const ks = el('div', 'cic-kpis');
+    const kp = (cls, v, t) => { const d = el('div', 'cic-k ' + cls); d.append(el('b', null, v), el('span', null, t)); ks.appendChild(d); };
+    kp('', String(T.p + T.r), 'lojas faltam mandar foto · 未上传');
+    kp('', T.semAp + '%', 'das aprovadas sem apontamento · 无问题');
+    kp(dif >= 0 ? 'bom' : 'ruim', (dif >= 0 ? '+' : '') + dif + ' p.p.', (dif >= 0 ? 'acima' : 'abaixo') + ' do ritmo (esperado hoje: ' + esperado + '%)');
+    kp('esp', String(T.w), 'fotos esperando aprovação · 待审核');
+    big.append(esq, ks); card.appendChild(big);
+    // ritmo + por canal
+    const row = el('div', 'cic-row');
+    row.append(cicloRitmo(c, S, Lf, dur, dia, T), cicloCanais(S, Lf));
+    card.appendChild(row); box.appendChild(card);
+    // listas do ciclo
+    const k = $('#r-kpis'); k.replaceChildren(); k.hidden = true;
+    const body = $('#r-corpo'); body.replaceChildren(); resumoTextos = ['*Ciclo de fotos · dia ' + dia + ' de ' + dur + ' · ' + T.pct + '% concluídas (' + T.c + ' de ' + T.n + ')*'];
+    const nomeL = (l) => l.canal + ' ' + l.codigo + ' · ' + titulo(l.loja), cid = (l) => [titulo(l.cidade), l.uf].filter(Boolean).join(' / ');
+    const ordUF = (a, b) => String(a.uf || '').localeCompare(String(b.uf || ''));
+    const pill = (t, bg, cor) => { const x = el('span', 'pb', t); x.style.background = bg; x.style.color = cor; return x; };
+    const promCel = (l) => { const pm = promotorDe(l); if (!pm) return '—'; const x = el('span', 'pb', pm.tipo); if (pm.tipo === 'Fixo') { x.style.background = '#e3f4e8'; x.style.color = '#1d6b3a'; } else if (pm.tipo === 'Híbrido') { x.style.background = '#fff4d6'; x.style.color = '#6b4e00'; } return x; };
+    const F = Lf.filter((l) => /[pr]/.test(S.st.get(l.id))), W = Lf.filter((l) => S.st.get(l.id) === 'w'), A = Lf.filter((l) => S.st.get(l.id) === 'a');
+    resumoVisivel = { R: [], A: tp === 'v' ? [] : A, V: tp === 'a' ? [] : F, lojaDe: match };
+    const secao = secaoResumo(body);
+    if (tp !== 'a') {
+      secao('r-sec-v', 'Faltam mandar foto · 未上传照片', ['Loja · 门店', 'Cidade / UF · 城市/州', 'Promotor · 促销员', 'Situação no ciclo · 状态', 'Anotação · 备注'],
+        F.slice().sort((a, b) => (S.st.get(b.id) === 'r') - (S.st.get(a.id) === 'r') || ordUF(a, b)).map((l) => [nomeL(l), cid(l), promCel(l),
+          S.st.get(l.id) === 'r' ? pill('↺ Reprovada · reenviar · 重新提交', '#fde8e8', '#a32727') : pill('⛔ Não enviou · 未提交', '#fde8e8', '#a32727'), l.observacao || '']),
+        'Todas as lojas já mandaram foto neste ciclo. 👏 · 全部已提交');
+      secao('r-sec-w', 'Enviadas, aguardando aprovação · 已提交待审核', ['Loja · 门店', 'Cidade / UF · 城市/州', 'Promotor · 促销员', 'Enviada em · 提交日期'],
+        W.slice().sort(ordUF).map((l) => [nomeL(l), cid(l), promCel(l), fmtDia(S.ag.get(l.id).d)]), 'Nenhuma foto esperando aprovação. · 无待审核');
+    }
+    if (tp !== 'v') secao('r-sec-a', 'Concluídas com apontamento de VM · 有陈列问题', ['Loja · 门店', 'Cidade / UF · 城市/州', 'Promotor · 促销员', 'Apontamentos · 问题', 'Aprovada (foto de) · 照片日期', 'Fotos · 照片'],
+      A.slice().sort(ordUF).map((l) => { const f = document.createDocumentFragment(); apsR(l).map(apZh).forEach((p) => f.appendChild(el('span', 'pb', p)));
+        return [nomeL(l), cid(l), promCel(l), f, fmtDia(S.ap.get(l.id).d), botaoFotosResumo(l, ap, match)]; }),
+      'Nenhuma loja com apontamento neste ciclo. · 无问题门店');
+  }
+  function cicloRitmo(c, S, Lf, dur, dia, T) {
+    const w = el('div'); w.style.cssText = 'background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px';
+    w.appendChild(el('b', null, 'Ritmo do ciclo · 进度')); const sub = el('div', 'note', 'Tracejado: ritmo para chegar a 100% no último dia · verde: lojas concluídas'); w.appendChild(sub);
+    const n = Math.max(1, T.n), ini = iniDe(c), ids = new Set(Lf.map((l) => l.id)), conc = [];
+    const conta = (dd) => { let k = 0; S.ap.forEach((v, id) => { if (ids.has(id) && v.d <= dd && (S.st.get(id) === 'o' || ((c.regras || {}).apontNaoConclui ? false : S.st.get(id) === 'a'))) k++; }); return k; };
+    for (let d = 1; d <= dia; d++) conc.push(conta(new Date(ini.getTime() + d * DIA)));
+    const X = (d) => 40 + (d - 1) * 410 / Math.max(1, dur - 1), Y = (v) => 160 - v * 140 / n;
+    const pts = conc.map((v, i) => X(i + 1).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ');
+    const ritmo = T.c / dia, proj = ritmo > 0 ? Math.ceil(n / ritmo) : null;
+    const projTxt = !proj ? 'Sem lojas concluídas ainda' : proj <= dur ? 'No ritmo atual chega a 100% no dia ' + proj : 'No ritmo atual termina com ' + Math.min(100, Math.round(ritmo * dur * 100 / n)) + '%';
+    const svg = '<svg viewBox="0 0 460 185" role="img" aria-label="Ritmo do ciclo" style="width:100%;height:auto;margin-top:6px">'
+      + '<line x1="40" y1="160" x2="450" y2="160" stroke="#cfd8d3"/><line x1="40" y1="20" x2="40" y2="160" stroke="#cfd8d3"/>'
+      + '<text x="6" y="24" font-size="10" fill="#5b635f">100%</text><text x="14" y="94" font-size="10" fill="#5b635f">50%</text><text x="22" y="163" font-size="10" fill="#5b635f">0%</text>'
+      + '<text x="36" y="178" font-size="10" fill="#5b635f">dia 1</text><text x="414" y="178" font-size="10" fill="#5b635f">dia ' + dur + '</text>'
+      + '<line x1="40" y1="160" x2="450" y2="20" stroke="#9aa39e" stroke-dasharray="5 5"/>'
+      + '<polyline points="' + pts + '" fill="none" stroke="#2e9a5e" stroke-width="3"/>'
+      + '<circle cx="' + X(dia).toFixed(1) + '" cy="' + Y(T.c).toFixed(1) + '" r="5" fill="#2e9a5e"/>'
+      + '<text x="' + Math.min(380, X(dia) + 8).toFixed(1) + '" y="' + (Y(T.c) - 6).toFixed(1) + '" font-size="11" font-weight="700" fill="#1f6f45">' + T.pct + '% hoje</text></svg>';
+    const g = el('div'); g.innerHTML = svg; w.appendChild(g);
+    w.appendChild(el('div', 'note', projTxt)); return w;
+  }
+  function cicloCanais(S, Lf) {
+    const w = el('div'); w.style.cssText = 'background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto';
+    w.appendChild(el('b', null, 'Por canal · 按渠道'));
+    const t = el('table'); const h = el('tr'); ['Canal', 'Lojas', 'OK', 'Apont.', 'Aguard.', 'Pend.', 'Concluído'].forEach((x) => h.appendChild(el('th', null, x)));
+    const th = el('thead'); th.appendChild(h); t.appendChild(th); const tb = el('tbody');
+    const por = {}; Lf.forEach((l) => { (por[l.canal] = por[l.canal] || []).push(l); });
+    Object.keys(por).sort((a, b) => por[b].length - por[a].length).forEach((cn) => { const T = S.conta(por[cn]); const tr = el('tr');
+      [cn, T.n, T.o, T.a, T.w, T.p + T.r].forEach((v) => tr.appendChild(el('td', null, String(v)))); const td = el('td'); td.appendChild(el('b', null, T.pct + '%')); tr.appendChild(td); tb.appendChild(tr); });
+    t.appendChild(tb); w.appendChild(t); return w;
+  }
+  // bloco só do administrador: controle do ciclo, por responsável e ciclos anteriores
+  function cicloAdminBloco(c, S) {
+    const b = el('div', 'cic-adm');
+    const top = el('div', 'cic-top'); const tt = el('div');
+    tt.append(el('b', null, 'Controle do ciclo · 只有管理员可见'), el('div', 'note', c ? 'Só administradores veem este bloco. Os responsáveis veem o Resumo sem ele.' : 'Nenhum ciclo em andamento: o Resumo está no modo de sempre. Inicie um ciclo para todas as lojas voltarem a "pendente".'));
+    const bt = el('div'); bt.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px';
+    if (c) { const enc = el('button', 'btn warn', 'Encerrar ciclo'); enc.type = 'button'; enc.addEventListener('click', () => { if (confirm('Encerrar o ciclo agora? O resultado fica guardado em "Ciclos anteriores".')) fecharCiclo(c, false); }); bt.appendChild(enc); }
+    const ini = el('button', 'btn go', '+ Iniciar novo ciclo'); ini.type = 'button'; ini.addEventListener('click', () => dialogoCiclo(c)); bt.appendChild(ini);
+    top.append(tt, bt); b.appendChild(top);
+    if (c && S) {
+      const ks = el('div', 'cic-kpis'); const kp = (v, t) => { const d = el('div', 'cic-k'); d.append(el('b', null, v), el('span', null, t)); ks.appendChild(d); };
+      kp((c.base || []).length + ' lojas', 'na base do ciclo (congelada em ' + fmtDia(iniDe(c)) + ')');
+      kp(String((c.fora || []).length), 'ficaram de fora (dispensadas' + ((c.regras || {}).todas ? '' : ' / sem mesa') + ')');
+      kp((c.regras || {}).novas ? 'Entram' : 'Próximo ciclo', 'lojas novas instaladas no meio');
+      kp('Fecha em ' + fmtDia(fimDe(c)), (c.regras || {}).fechaAuto === false ? 'manual' : 'automático · resultado fica guardado');
+      b.appendChild(ks);
+      // por responsável de estado (usa a seleção de estado acima)
+      const por = {}; S.L.forEach((l) => { (por[l.uf || '—'] = por[l.uf || '—'] || []).push(l); });
+      const t = el('table'); t.style.cssText = 'width:100%;border-collapse:collapse;background:#fff;color:#1b1f1d;border-radius:10px;overflow:hidden';
+      const h = el('tr'); ['Estado', 'Responsável', 'Lojas', 'Concluído', 'Faltam', 'Aguardando'].forEach((x) => h.appendChild(el('th', null, x))); const th = el('thead'); th.appendChild(h); t.appendChild(th);
+      const tb = el('tbody'); Object.keys(por).sort().forEach((uf) => { const T = S.conta(por[uf]); const tr = el('tr'); const rr = resp.get(uf);
+        [uf, (rr && rr.nome) || '—', T.n, T.pct + '%', T.p + T.r, T.w].forEach((v) => tr.appendChild(el('td', null, String(v)))); tb.appendChild(tr); });
+      t.appendChild(tb); const wr = el('div'); wr.style.overflowX = 'auto'; wr.appendChild(t);
+      b.append(el('b', null, 'Por estado / responsável · 按负责人'), wr);
+    }
+    const ant = (ciclos || []).filter((x) => x.status !== 'ativo');
+    if (ant.length) {
+      const t = el('table'); t.style.cssText = 'width:100%;border-collapse:collapse;background:#fff;color:#1b1f1d;border-radius:10px;overflow:hidden';
+      const h = el('tr'); ['Período', 'Lojas', 'Concluído no fim', 'Sem apontamento'].forEach((x) => h.appendChild(el('th', null, x))); const th = el('thead'); th.appendChild(h); t.appendChild(th);
+      const tb = el('tbody'); ant.forEach((x) => { const r = x.resultado || {}; const tr = el('tr');
+        [fmtDia(iniDe(x)) + ' → ' + fmtDia(fimDe(x)), r.n == null ? '—' : r.n, r.pct == null ? '—' : r.pct + '%', r.semAp == null ? '—' : r.semAp + '%'].forEach((v) => tr.appendChild(el('td', null, String(v)))); tb.appendChild(tr); });
+      t.appendChild(tb); const wr = el('div'); wr.style.overflowX = 'auto'; wr.appendChild(t);
+      b.append(el('b', null, 'Ciclos anteriores · 历史周期'), wr);
+    }
+    return b;
+  }
+  async function resumoCompleto() { return await api('/rest/v1/rpc/resumo_regional', { method: 'POST', body: { p_estados: null } }); }
+  async function fecharCiclo(c, auto) {
+    if (cicloFechando) return; cicloFechando = true;
+    try {
+      const res = await resumoCompleto(); const pool = poolCiclo(c, res); const S = statsCiclo(c, res, pool, matcher(pool)); const T = S.conta(S.L);
+      await api('/rest/v1/ciclos?id=eq.' + c.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: { status: 'fechado', fechado_em: new Date().toISOString(), resultado: { n: T.n, pct: T.pct, semAp: T.semAp, o: T.o, a: T.a, w: T.w, p: T.p + T.r, auto: !!auto } } });
+      await carregarCiclos(); renderResumo();
+    } catch (e) { alert('Não consegui encerrar o ciclo: ' + errMsg(e)); }
+    finally { cicloFechando = false; }
+  }
+  function dialogoCiclo(atual) {
+    const d = el('dialog', 'cic-dlg'); const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+    d.innerHTML = '<h3 style="margin:0 0 4px">Iniciar novo ciclo</h3><p class="note" style="margin:0 0 12px">Todas as lojas voltam para "pendente". Só contam fotos enviadas a partir do início.</p>'
+      + '<div style="display:flex;gap:10px;flex-wrap:wrap"><label style="flex-direction:column;flex:1">Início<input type="date" id="cc-ini"></label><label style="flex-direction:column;flex:1">Duração (dias)<input type="number" id="cc-dur" min="7" max="180" value="45"></label></div>'
+      + '<b style="display:block;margin-top:10px">Quais lojas entram</b>'
+      + '<label><input type="radio" name="cc-base" value="r" checked> <span><b>Com mesa de experiência + operadoras</b> (igual ao Resumo)</span></label>'
+      + '<label><input type="radio" name="cc-base" value="t"> <span><b>Todas as lojas da base</b></span></label>'
+      + '<b style="display:block;margin-top:10px">Regras</b>'
+      + '<label><input type="checkbox" id="cc-disp" checked> Deixar de fora as lojas dispensadas</label>'
+      + '<label><input type="checkbox" id="cc-apont" checked> Loja com apontamento conta como concluída</label>'
+      + '<label><input type="checkbox" id="cc-auto" checked> Fechar sozinho no último dia</label>'
+      + '<label><input type="checkbox" id="cc-novas"> Loja nova instalada no meio entra neste ciclo</label>'
+      + (atual ? '<p style="background:#fff7e3;border-radius:10px;padding:10px 12px;color:#6b4e00;font-size:.88rem">O ciclo atual será encerrado agora e o resultado fica guardado em "Ciclos anteriores".</p>' : '')
+      + '<p class="msg" id="cc-msg" hidden></p><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button type="button" class="btn" id="cc-no">Cancelar</button><button type="button" class="btn main" id="cc-ok">Iniciar ciclo</button></div>';
+    document.body.appendChild(d); d.querySelector('#cc-ini').value = hoje;
+    const fecha = () => { d.close(); d.remove(); };
+    d.querySelector('#cc-no').addEventListener('click', fecha); d.addEventListener('cancel', fecha);
+    d.querySelector('#cc-ok').addEventListener('click', async () => {
+      const ok = d.querySelector('#cc-ok'), msg = d.querySelector('#cc-msg'); ok.disabled = true; msg.hidden = true;
+      try {
+        const ini = d.querySelector('#cc-ini').value, dur = Math.max(7, Math.min(180, Number(d.querySelector('#cc-dur').value) || 45));
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(ini)) throw new Error('Escolha a data de início.');
+        const fim = new Date(new Date(ini + 'T12:00:00-03:00').getTime() + (dur - 1) * DIA).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+        const todas = d.querySelector('input[name=cc-base]:checked').value === 't';
+        const regras = { todas, semDispensadas: d.querySelector('#cc-disp').checked, apontNaoConclui: !d.querySelector('#cc-apont').checked, fechaAuto: d.querySelector('#cc-auto').checked, novas: d.querySelector('#cc-novas').checked };
+        const res = await resumoCompleto(); const todasL = res.lojas || [];
+        let disp = new Set(); if (regras.semDispensadas) { const aj = await api('/rest/v1/lojas_ajustes?select=chave,tipo').catch(() => []) || []; disp = new Set(aj.filter((a) => (a.tipo || 'dispensa') === 'dispensa').map((a) => a.chave)); }
+        const entra = (l) => (todas || noResumo(l)) && !disp.has(chaveLoja(l));
+        const base = todasL.filter(entra).map((l) => l.id), fora = todasL.filter((l) => !entra(l)).map((l) => l.id);
+        if (atual) await fecharCiclo(atual, false);
+        await api('/rest/v1/ciclos', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: { inicio: ini, fim, dias: dur, status: 'ativo', base, fora, regras, criado_por_email: perfil.email || null } });
+        fecha(); await carregarCiclos(); renderResumo();
+      } catch (e) { msg.hidden = false; msg.textContent = errMsg(e); ok.disabled = false; }
+    });
+    d.showModal();
+  }
+  function secaoResumo(box) { return (id, titulo, cols, linhas, vazio) => {
+      const sec = el('div', 'users'); sec.id = id; sec.style.marginTop = '18px';
+      const h = el('div'); h.style.cssText = 'padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap'; h.appendChild(el('b', null, titulo + ' — ' + linhas.length)); sec.appendChild(h);
+      // texto para colar no WhatsApp / Feishu (lido antes de as etiquetas irem para a tabela)
+      const txtCel = (v) => (v instanceof Node ? [...v.childNodes].map((n) => n.textContent.trim()).filter(Boolean).join(', ') : String(v == null ? '' : v).trim());
+      const txt = '*' + titulo.split(' · ')[0] + ' — ' + linhas.length + '*' + (linhas.length ? '\n' + linhas.map((cells) => '• ' + cells.map((v, i) => { if (/^Fotos/.test(cols[i])) return ''; const t = txtCel(v); return !t || t === '—' ? '' : i < 2 ? t : cols[i] + ': ' + t; }).filter(Boolean).join(' — ')).join('\n') : '');
+      resumoTextos.push(txt);
+      if (linhas.length) { const cp = el('button', 'btn', 'Copiar lista · 复制'); cp.type = 'button'; cp.addEventListener('click', () => copiarTxt(cp, txt)); h.appendChild(cp); }
+      if (!linhas.length) { sec.appendChild(el('p', 'note', vazio)); sec.lastChild.style.padding = '0 12px 12px'; box.appendChild(sec); return; }
+      const t = el('table'); const th = el('thead'); const tr0 = el('tr'); cols.forEach((c) => tr0.appendChild(el('th', null, c))); th.appendChild(tr0); t.appendChild(th);
+      const tb = el('tbody'); linhas.forEach((cells) => { const tr = el('tr'); cells.forEach((v) => { const td = el('td'); if (v instanceof Node) td.appendChild(v); else td.textContent = v == null ? '' : String(v); tr.appendChild(td); }); tb.appendChild(tr); });
+      t.appendChild(tb); sec.appendChild(t); box.appendChild(sec);
+    }; }
   let resumoVisivel = null, resumoTextos = [];
   async function copiarTxt(b, txt) {
     const old = b.textContent;
@@ -2165,7 +2394,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   ['#f-form', '#f-canal', '#f-uf'].forEach((s) => $(s).addEventListener('change', render));
   $('#f-q').addEventListener('input', render);
   $('#i-nova').addEventListener('click', () => formInst({})); ['#i-canal', '#i-uf', '#i-tipo'].forEach((x) => $(x).addEventListener('change', renderInst)); $('#i-q').addEventListener('input', renderInst);
-  $('#r-reg').addEventListener('change', loadResumo); $('#r-canal').addEventListener('change', renderResumo); $('#r-tipo').addEventListener('change', renderResumo); $('#r-csv').addEventListener('click', baixarResumo); $('#r-copy').addEventListener('click', copiarResumo);
+  $('#r-reg').addEventListener('change', loadResumo); $('#r-canal').addEventListener('change', renderResumo); $('#r-tipo').addEventListener('change', renderResumo); $('#r-prom').addEventListener('change', renderResumo); $('#r-csv').addEventListener('click', baixarResumo); $('#r-copy').addEventListener('click', copiarResumo);
   $('#c-q').addEventListener('input', renderBusca); ['#c-reg', '#c-canal', '#c-tipo'].forEach((x) => $(x).addEventListener('change', renderRel)); $('#c-csv').addEventListener('click', baixarRel);
   $('#n-uf').addEventListener('change', renderNovas); $('#n-canal').addEventListener('change', renderNovas); $('#n-csv').addEventListener('click', baixarCsv);
   try { if (localStorage.getItem('vm-soultimo') === '0') $('#f-ultimo').checked = false; } catch (e) {}
