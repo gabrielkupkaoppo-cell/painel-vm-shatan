@@ -676,7 +676,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       const idx = new Map();
       (lista || []).forEach((e) => {
         const c = canalNorm(e.canal), d = new Date(e.data);
-        [c + '|' + normCod(e.loja_raw), c + '|#' + digCod(e.loja_raw)].forEach((k) => { const cur = idx.get(k); if (!cur || d > cur.data) idx.set(k, { data: d, nome: e.nome, fotos: e.fotos || [] }); });
+        [c + '|' + normCod(e.loja_raw), c + '|#' + digCod(e.loja_raw)].forEach((k) => { const cur = idx.get(k); if (!cur || d > cur.data) idx.set(k, { data: d, fotos: e.fotos || [] }); });
       });
       fotosAprov = idx;
     } catch (e) { fotosAprov = new Map(); }
@@ -1037,10 +1037,10 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       const delAll = el('button', 'btn', 'Excluir todos desta região'); delAll.type = 'button';
       delAll.addEventListener('click', () => { if (!confirmar(delAll, 'Confirmar: excluir ' + itens.length + ' envio(s)?')) return; descartar(itens, delAll); });
       bx.append(cp, delAll); h.appendChild(bx); sec.appendChild(h);
-      const t = el('table'); const th = el('thead'); const trh = el('tr'); ['Enviado em', 'Estado', 'Canal', 'Código digitado', 'Promotor', 'Telefone', 'Situação', ''].forEach((x) => trh.appendChild(el('th', null, x))); th.appendChild(trh); t.appendChild(th);
+      const t = el('table'); const th = el('thead'); const trh = el('tr'); ['Enviado em', 'Estado', 'Canal', 'Código digitado', 'Telefone', 'Situação', ''].forEach((x) => trh.appendChild(el('th', null, x))); th.appendChild(trh); t.appendChild(th);
       const tb = el('tbody');
       itens.forEach((r) => { const tr = el('tr');
-        tr.append(el('td', null, fmtD(r.data)), el('td', null, r.uf || '—'), el('td', null, r.canal), el('td', null, String(r.lojaRaw || '').trim() || '(em branco)'), el('td', null, r.nome || '—'), el('td', null, r.tel || '—'), el('td', null, stTxt[stOf(r)]));
+        tr.append(el('td', null, fmtD(r.data)), el('td', null, r.uf || '—'), el('td', null, r.canal), el('td', null, String(r.lojaRaw || '').trim() || '(em branco)'), el('td', null, r.tel || '—'), el('td', null, stTxt[stOf(r)]));
         const td = el('td'); td.style.whiteSpace = 'nowrap'; const v = el('button', 'linkbtn', 'ver envio'); v.type = 'button'; v.addEventListener('click', () => { showTab('rev'); fStatus = 'all'; select(r.key); }); td.appendChild(v);
         const dl = el('button', 'linkbtn', 'excluir'); dl.type = 'button'; dl.style.marginLeft = '10px'; dl.style.color = 'var(--bad)'; dl.title = 'Tira este envio das listas. A loja continua pendente até chegar um envio com o código certo.';
         dl.addEventListener('click', () => { if (!confirmar(dl, 'confirmar?')) return; descartar([r], dl); }); td.appendChild(dl); tr.appendChild(td);
@@ -1062,12 +1062,12 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   function msgCobranca(rg, itens) {
     const nomes = [...new Set(itens.map((r) => (respNome(r.uf) || '').split(/\s+/)[0]).filter(Boolean))];
     return (nomes.length ? 'Olá ' + nomes.join(' e ') + '! ' : 'Olá! ') + 'Estes envios do Forms das mesas (região ' + rg + ') vieram com o código da loja em branco ou errado. Pode pedir para cada promotor mandar de novo com o código certo da loja?\n\n' +
-      itens.map((r) => '• ' + fmtD(r.data).slice(0, 10) + ' — ' + (r.uf ? r.uf + ' — ' : '') + r.canal + ' — código "' + (String(r.lojaRaw || '').trim() || 'em branco') + '" — ' + (r.nome || '—')).join('\n') + '\n\nObrigado!';
+      itens.map((r) => '• ' + fmtD(r.data).slice(0, 10) + ' — ' + (r.uf ? r.uf + ' — ' : '') + r.canal + ' — código "' + (String(r.lojaRaw || '').trim() || 'em branco') + '"').join('\n') + '\n\nObrigado!';
   }
   function baixarCsv() {
     const fr = $('#n-uf').value, fc = canaisDe('n-canal');
-    const linhas = [['Região', 'Estado', 'Responsável', 'Enviado em', 'Canal', 'Código digitado', 'Promotor', 'Telefone', 'Situação']].concat(codigosErrados().filter((r) => (!fr || regDe(r) === fr) && okCanal(fc, r.canal)).sort((a, b) => regDe(a).localeCompare(regDe(b)) || (a.uf || '').localeCompare(b.uf || '') || b.data - a.data)
-      .map((r) => [regDe(r), r.uf || '', respNome(r.uf) || '', fmtD(r.data), r.canal, String(r.lojaRaw || '').trim(), r.nome || '', r.tel || '', stTxt[stOf(r)]]));
+    const linhas = [['Região', 'Estado', 'Responsável', 'Enviado em', 'Canal', 'Código digitado', 'Telefone', 'Situação']].concat(codigosErrados().filter((r) => (!fr || regDe(r) === fr) && okCanal(fc, r.canal)).sort((a, b) => regDe(a).localeCompare(regDe(b)) || (a.uf || '').localeCompare(b.uf || '') || b.data - a.data)
+      .map((r) => [regDe(r), r.uf || '', respNome(r.uf) || '', fmtD(r.data), r.canal, String(r.lojaRaw || '').trim(), r.tel || '', stTxt[stOf(r)]]));
     const csv = '﻿' + linhas.map((l) => l.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'codigos-errados-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
   }
@@ -1240,7 +1240,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       return pl;
     };
     const sitPend = (l) => { const e = aguarda.get(l.id); if (!e) return el('span', 'pb', '⛔ Não enviou · 未提交');
-      const x = el('span', 'pb', '📨 Enviada ' + new Date(e.data).toLocaleDateString('pt-BR') + (e.nome ? ' por ' + String(e.nome).split(' ')[0] : '') + ' · aguardando aprovação · 待审核'); x.style.background = '#fff4d6'; x.style.color = '#6b4e00'; return x; };
+      const x = el('span', 'pb', '📨 Enviada ' + new Date(e.data).toLocaleDateString('pt-BR') + ' · aguardando aprovação · 待审核'); x.style.background = '#fff4d6'; x.style.color = '#6b4e00'; return x; };
     if (tp !== 'a') secao('r-sec-v', 'Lojas com foto pendente · 未上传照片', ['Loja · 门店', 'Cidade / UF · 城市/州', 'Promotor · 促销员', 'Situação · 状态', 'Anotação · 备注'],
       V.slice().sort((a, b) => (aguarda.has(a.id) - aguarda.has(b.id)) || ordUF(a, b)).map((l) => [nomeL(l), [titulo(l.cidade), l.uf].filter(Boolean).join(' / '), promCel(l), sitPend(l), l.observacao || '']),
       'Nenhuma loja com foto pendente. 👏 · 无待上传门店');
@@ -1306,7 +1306,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       if (ja && ja.classList.contains('r-fotos')) { ja.remove(); b.textContent = '📷 Ver fotos · 看照片'; return; }
       b.textContent = 'Fechar · 关闭';
       const row = el('tr', 'r-fotos'); const td = el('td'); td.colSpan = tr.children.length; td.style.background = 'var(--accent-soft, #eef7f1)';
-      const cab = el('p', 'note', 'Foto aprovada em (通过日期) ' + fmtD(env.d) + (env.nome ? ' · enviada por (提交人) ' + env.nome : '') + '. Apontamentos (问题): ' + (apsR(l).map(apZh).join(', ') || '—') + (' · Anotação (备注): ' + anotResumo(l, ap, lojaDe)));
+      const cab = el('p', 'note', 'Foto aprovada em (通过日期) ' + fmtD(env.d) + '. Apontamentos (问题): ' + (apsR(l).map(apZh).join(', ') || '—') + (' · Anotação (备注): ' + anotResumo(l, ap, lojaDe)));
       const g = el('div'); g.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:8px';
       env.fotos.forEach((ft) => {
         const fig = el('figure'); fig.style.margin = '0';
@@ -1733,7 +1733,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       if (fotosAntigas(r).length) b.appendChild(el('span', 'pill dup', '⚠ foto antiga'));
       if (r.lojaOrig != null) b.appendChild(el('span', 'pill mais', 'código corrigido'));
       else if (stOf(r) === 'aw' && lojaDesconhecida(r)) b.appendChild(el('span', 'pill dup', '⚠ loja?'));
-      b.appendChild(el('span', 's', (r.form === FORMS[1].nome ? 'Fast/Operadoras · ' : '') + fmtD(r.data) + ' · ' + r.uf + ' · ' + r.nome + ' · ' + r.photos.length + ' fotos'));
+      b.appendChild(el('span', 's', (r.form === FORMS[1].nome ? 'Fast/Operadoras · ' : '') + fmtD(r.data) + ' · ' + r.uf + ' · ' + r.photos.length + ' fotos'));
       b.addEventListener('click', () => select(r.key));
       list.appendChild(b);
     });
@@ -1768,7 +1768,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       } }
     const facts = el('div', 'facts');
     [['Formulário · 表单', r.form], ['Enviado em · 提交时间', fmtD(r.data)], ['Código digitado · 门店编号', (r.lojaOrig != null ? r.lojaOrig : r.lojaRaw) || '—'], ['Estado · 州', r.uf + (r.regiao !== '—' ? ' (' + r.regiao + ')' : '')],
-      ['Promotor · 促销员', r.nome + (r.cargo ? ' — ' + r.cargo : '')], ['Telefone · 电话', r.tel || '—'], [r.form === FORMS[1].nome ? 'Displays · 展示物料' : 'Tipo de mesa · 体验台', r.mesa || '—'],
+      ['Cargo · 职位', r.cargo || '—'], ['Telefone · 电话', r.tel || '—'], [r.form === FORMS[1].nome ? 'Displays · 展示物料' : 'Tipo de mesa · 体验台', r.mesa || '—'],
       ['Produtos · 在售产品', r.produtos || '—']].forEach(([k, v]) => { const x = el('div'); x.append(el('b', null, k), el('span', null, v)); facts.appendChild(x); });
     if (r.notas) { const x = el('div'); x.append(el('b', null, 'Anotação antiga · 旧备注'), el('span', null, r.notas)); facts.appendChild(x); }
     d.appendChild(facts);
@@ -1893,7 +1893,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     const nome = (sup.nome || '').trim().split(/\s+/)[0] || '';
     const loja = r.canal + ' ' + (r.loja || r.lojaRaw || '') + (r.uf ? ' (' + r.uf + ')' : '');
     const quando = r.data ? r.data.toLocaleDateString('pt-BR') : '';
-    const quem = (r.nome || '').trim() ? ' por ' + r.nome.trim() : '';
+    const quem = '';   // sem nome de promotor
     if (dec.status === 'Aprovado') {
       return 'Olá ' + nome + '! ✅ A foto da mesa da loja ' + loja + ', enviada' + quem + (quando ? ' em ' + quando : '') + ', foi APROVADA.' + (dec.obs ? '\nObs.: ' + dec.obs : '');
     }
@@ -1913,7 +1913,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   }
   function waUltima(r) {
     const box = $('#wa-last'); const dec = reviews.get(r.key); if (!dec) { box.hidden = true; return; }
-    box.replaceChildren(el('span', null, (dec.status === 'Aprovado' ? '✓ Aprovado: ' : '✕ Reprovado: ') + r.canal + ' ' + (r.loja || r.lojaRaw) + ' · ' + (r.nome || '')), waBotao(r, dec));
+    box.replaceChildren(el('span', null, (dec.status === 'Aprovado' ? '✓ Aprovado: ' : '✕ Reprovado: ') + r.canal + ' ' + (r.loja || r.lojaRaw)), waBotao(r, dec));
     box.hidden = false;
   }
 
@@ -2107,7 +2107,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
         th.appendChild(bx);
       });
       const st = stOf(m.r);
-      d.append(th, el('b', null, m.r.canal + ' ' + (m.r.loja || m.r.lojaRaw || 's/ código')), el('span', null, fmtD(m.r.data) + ' · ' + m.r.uf), el('span', null, (m.r.nome || '—')),
+      d.append(th, el('b', null, m.r.canal + ' ' + (m.r.loja || m.r.lojaRaw || 's/ código')), el('span', null, fmtD(m.r.data) + ' · ' + m.r.uf),
         el('span', 'note', m.fotos.map((ft) => ft.label.split(' · ')[0]).join(', ')));
       const lk = el('div', 's-acts'); lk.append(el('span', 'pill ' + st, st === 'aw' ? 'Aguardando' : st === 'ap' ? 'Aprovado' : 'Reprovado'));
       const ab = el('button', 'linkbtn', 'abrir envio'); ab.type = 'button'; ab.addEventListener('click', () => { fStatus = 'all'; showTab('rev'); select(m.r.key); }); lk.appendChild(ab);
@@ -2147,7 +2147,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   $('#s-q').addEventListener('input', renderSusp);
   $('#s-copiar').addEventListener('click', () => {
     const txt = 'Fotos suspeitas · ' + sVisiveis.length + ' casos\n\n' + sVisiveis.map((c) => '• ' + TIPOLBL[c.tipo].split(' · ')[0] + ' (' + (c.estado) + '): ' +
-      c.membros.map((m) => m.r.canal + ' ' + (m.r.loja || m.r.lojaRaw) + ' – ' + (m.r.nome || '') + ' – ' + (m.r.data ? m.r.data.toLocaleDateString('pt-BR') : '') + ' (' + m.fotos.length + ' foto' + (m.fotos.length > 1 ? 's' : '') + ')').join(' | ')).join('\n');
+      c.membros.map((m) => m.r.canal + ' ' + (m.r.loja || m.r.lojaRaw) + ' – ' + (m.r.data ? m.r.data.toLocaleDateString('pt-BR') : '') + ' (' + m.fotos.length + ' foto' + (m.fotos.length > 1 ? 's' : '') + ')').join(' | ')).join('\n');
     const ok = () => { $('#s-msg').textContent = 'Lista copiada.'; };
     try { navigator.clipboard.writeText(txt).then(ok, () => { $('#s-msg').textContent = 'Não consegui copiar automaticamente.'; }); } catch (e) { $('#s-msg').textContent = 'Não consegui copiar automaticamente.'; }
   });

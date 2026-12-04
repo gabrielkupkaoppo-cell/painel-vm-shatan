@@ -1012,7 +1012,7 @@ dash.calc('apontamentos', {
     if (ap && ap.fotos && ap.fotos.length) {
       gallery.replaceChildren(); gallery.classList.remove('dash-skeleton');
       const n = document.createElement('p'); n.className = 'vm-note'; n.style.gridColumn = '1/-1';
-      n.textContent = 'Última foto aprovada · envio de ' + ap.data.toLocaleDateString('pt-BR') + (ap.nome ? ' · ' + ap.nome : '') + ' · 最近通过的照片';
+      n.textContent = 'Última foto aprovada · envio de ' + ap.data.toLocaleDateString('pt-BR') + ' · 最近通过的照片';
       gallery.appendChild(n);
       ap.fotos.forEach((x) => {
         const fig = document.createElement('figure'); fig.className = 'vm-ph';
