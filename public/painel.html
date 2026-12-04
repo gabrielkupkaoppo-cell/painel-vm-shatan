@@ -1068,7 +1068,7 @@ dash.calc('apontamentos', {
   if (window.VM_SITE) {
     const bx = $('#vm-baixar'); bx.hidden = false;
     bx.addEventListener('click', () => {
-      const cols = [['codigo','Código'],['loja','Loja'],['canal','Canal'],['uf','UF'],['cidade','Cidade'],['regiao','Regional'],['classe','Classe'],['promotor','Promotor (Feishu)'],['prom_tipo','Promotor (Forms)'],['prom_nome','Nome do promotor'],['mesas','Mesas'],['fotos','Fotos'],['ultima_foto','Última foto'],['dias_sem_foto','Dias sem foto'],['situacao','Situação'],['apontamento','Apontamento'],['observacao','Anotação']];
+      const cols = [['codigo','Código'],['loja','Loja'],['canal','Canal'],['uf','UF'],['cidade','Cidade'],['regiao','Regional'],['classe','Classe'],['promotor','Promotor (Feishu)'],['prom_tipo','Promotor (Forms)'],['mesas','Mesas'],['fotos','Fotos'],['ultima_foto','Última foto'],['dias_sem_foto','Dias sem foto'],['situacao','Situação'],['apontamento','Apontamento'],['observacao','Anotação']];
       const esc = (v) => { const t = v == null || v === '-' ? '' : String(v); return /[;"\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
       const linhas = [cols.map((c) => c[1]).join(';')].concat(filtrados.map((r) => cols.map((c) => esc(r[c[0]])).join(';')));
       const blob = new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
@@ -1117,7 +1117,7 @@ dash.calc('apontamentos', {
     const fonte = DISP ? ((adminPai() && adminPai().dispensadas()) || []).filter((r) => !MULTI || !selCanais || selCanais.has(r.canal)).map((r) => Object.assign({ situacao_real: 'Dispensadas' }, r)) : lastRows;
     const rows = fonte.filter((r) => (DISP || noCanal(r.canal, p.canal)) && (p.regiao === 'Todas' || r.regiao === p.regiao) && (DISP ||
       (p.situacao === 'Todas' || r.situacao === p.situacao || (p.situacao === 'Antiga' && r.dias_sem_foto != null && r.dias_sem_foto >= DIAS_ALERTA))) &&
-      (!q || [r.codigo, r.loja, r.cidade, r.observacao, r.uf, r.canal, r.prom_tipo, r.prom_nome].join(' ').toLowerCase().includes(q)));
+      (!q || [r.codigo, r.loja, r.cidade, r.observacao, r.uf, r.canal, r.prom_tipo].join(' ').toLowerCase().includes(q)));
     const numeric = ['mesas', 'fotos', 'dias_sem_foto'].includes(sortKey);
     const nv = (v) => v == null ? -1 : v;
     rows.sort((a, b) => numeric ? (nv(a[sortKey]) - nv(b[sortKey])) * sortDir : String(a[sortKey] == null ? '' : a[sortKey]).localeCompare(String(b[sortKey] == null ? '' : b[sortKey]), 'pt-BR') * sortDir || a.loja.localeCompare(b.loja));
@@ -1152,7 +1152,6 @@ dash.calc('apontamentos', {
       { const tdp = tr.insertCell(); tdp.className = 'prom';
         if (r.prom_tipo) {
           const sp = document.createElement('span'); sp.className = 'vm-pill ' + (r.prom_tipo === 'Fixo' ? 'ok' : r.prom_tipo === 'Híbrido' ? 'warn' : 'mute'); sp.textContent = r.prom_tipo; tdp.appendChild(sp);
-          if (r.prom_nome) { const nm = document.createElement('div'); nm.className = 'prom-nome'; nm.textContent = r.prom_nome; tdp.appendChild(nm); }
           tdp.title = 'Resposta do Forms em ' + fmtData(r.prom_data);
         } else { tdp.textContent = '—'; tdp.classList.add('mute'); tdp.title = 'Ainda sem resposta no Forms'; } }
       c(r.observacao, 'obs hide-sm');

@@ -653,7 +653,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       dispLojas = (d.lojas || []).filter((l) => disp.has(chaveLoja(l))).map((l) => { const a = ajPor[chaveLoja(l)];
         return Object.assign({}, l, { observacao: '⛔ ' + a.motivo + (a.obs ? ': ' + a.obs : '') + ' · ' + fmtEm(a.em) + (a.por_email ? ' · ' + a.por_email : '') }); });
       const lojasVis = (d.lojas || []).filter((l) => !disp.has(chaveLoja(l))).map((l) => {
-        const pm = promotorDe(l); if (pm) l = Object.assign({}, l, { prom_tipo: pm.tipo, prom_nome: pm.nome, prom_data: pm.data.toISOString().slice(0, 10) });
+        const pm = promotorDe(l); if (pm) l = Object.assign({}, l, { prom_tipo: pm.tipo, prom_data: pm.data.toISOString().slice(0, 10) });
         const n = notas[chaveLoja(l)]; if (!n) return l;
         const txt = '📝 ' + n.motivo + (n.obs ? ': ' + n.obs : '');
         return Object.assign({}, l, { nota_site: txt, observacao: txt + (l.observacao ? ' · ' + l.observacao : '') });
@@ -683,23 +683,20 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   }
   // ---------- promotor da loja (pergunta "Essa Loja Possui Promotor?" dos 2 Forms) ----------
   // vale a resposta mais recente da loja; o nome é de quem respondeu (Fixo/Híbrido = o promotor)
-  let promotores = new Map(), promotoresEnv = new Map(), promotoresOk = false;
+  let promotores = new Map(), promotoresOk = false;
   async function carregarPromotores() {
     try {
       const lista = await api('/rest/v1/rpc/promotores_lojas', { method: 'POST', body: {} });
-      const idx = new Map(), env = new Map();
-      const pega = (m, e, v) => { const c = canalNorm(e.canal); [c + '|' + normCod(e.loja_raw), c + '|#' + digCod(e.loja_raw)].forEach((k) => { const cur = m.get(k); if (!cur || v.data > cur.data) m.set(k, v); }); };
-      (lista || []).forEach((e) => {
-        const d = new Date(e.data), nome = String(e.nome || '').trim().replace(/\s+/g, ' ');
-        if (e.promotor_tipo) pega(idx, e, { tipo: e.promotor_tipo, nome: e.promotor_tipo === 'Sem promotor' ? '' : nome, data: d });
-        if (/promot|prontor|promoter/i.test(e.cargo || '') && nome) pega(env, e, { tipo: null, nome, data: d });
+      const idx = new Map();
+      (lista || []).filter((e) => e.promotor_tipo).forEach((e) => {
+        const c = canalNorm(e.canal), v = { tipo: e.promotor_tipo, data: new Date(e.data) };
+        [c + '|' + normCod(e.loja_raw), c + '|#' + digCod(e.loja_raw)].forEach((k) => { const cur = idx.get(k); if (!cur || v.data > cur.data) idx.set(k, v); });
       });
-      promotores = idx; promotoresEnv = env; promotoresOk = true;
-    } catch (e) { promotores = new Map(); promotoresEnv = new Map(); }   // banco ainda sem a função: a coluna só fica vazia
+      promotores = idx; promotoresOk = true;
+    } catch (e) { promotores = new Map(); }   // banco ainda sem a função: a coluna só fica vazia
   }
   const promBusca = (m, l) => m.get(l.canal + '|' + normCod(l.codigo)) || (l.codigo ? m.get(l.canal + '|#' + digCod(l.codigo)) : null) || null;
-  const promotorDe = (l) => promBusca(promotores, l);                       // resposta "Essa Loja Possui Promotor?"
-  const promotorEnvio = (l) => promBusca(promotoresEnv, l);                 // reserva: último promotor que mandou foto
+  const promotorDe = (l) => promBusca(promotores, l);   // resposta mais recente de "Essa Loja Possui Promotor?"
 
   window.VMFOTOS = {
     buscar(loja) {
@@ -1236,14 +1233,11 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     const pills = (arr) => { const f = document.createDocumentFragment(); arr.forEach((p) => f.appendChild(el('span', 'pb', p))); return f; };
     const nomeL = (l) => l.canal + ' ' + l.codigo + ' · ' + titulo(l.loja);
     const ordUF = (a, b) => String(a.uf || '').localeCompare(String(b.uf || ''));
-    const promCel = (l) => {
-      const pm = promotorDe(l);
-      if (pm) { const f = el('span'); const pl = el('span', 'pb', pm.tipo + (pm.tipo === 'Fixo' ? ' · 固定' : pm.tipo === 'Híbrido' ? ' · 兼职' : pm.tipo === 'Sem promotor' ? ' · 无' : ''));
-        if (pm.tipo === 'Fixo') { pl.style.background = '#e3f4e8'; pl.style.color = '#1d6b3a'; } else if (pm.tipo === 'Híbrido') { pl.style.background = '#fff4d6'; pl.style.color = '#6b4e00'; }
-        f.appendChild(pl); if (pm.nome) { const nm = el('div', null, titulo(pm.nome)); nm.style.cssText = 'font-size:.82rem;margin-top:3px'; f.appendChild(nm); } return f; }
-      const ev = promotorEnvio(l);
-      if (ev) { const f = el('span'); f.appendChild(el('span', null, titulo(ev.nome))); const nt = el('div', 'note', 'enviou foto ' + ev.data.toLocaleDateString('pt-BR')); nt.style.fontSize = '.72rem'; f.appendChild(nt); f.title = 'A loja ainda não respondeu a pergunta do promotor no Forms; este é o último promotor que mandou foto.'; return f; }
-      return '—';
+    const promCel = (l) => {   // só o tipo (Fixo / Híbrido / Sem promotor), sem nome
+      const pm = promotorDe(l); if (!pm) return '—';
+      const pl = el('span', 'pb', pm.tipo + (pm.tipo === 'Fixo' ? ' · 固定' : pm.tipo === 'Híbrido' ? ' · 兼职' : pm.tipo === 'Sem promotor' ? ' · 无' : ''));
+      if (pm.tipo === 'Fixo') { pl.style.background = '#e3f4e8'; pl.style.color = '#1d6b3a'; } else if (pm.tipo === 'Híbrido') { pl.style.background = '#fff4d6'; pl.style.color = '#6b4e00'; }
+      return pl;
     };
     const sitPend = (l) => { const e = aguarda.get(l.id); if (!e) return el('span', 'pb', '⛔ Não enviou · 未提交');
       const x = el('span', 'pb', '📨 Enviada ' + new Date(e.data).toLocaleDateString('pt-BR') + (e.nome ? ' por ' + String(e.nome).split(' ')[0] : '') + ' · aguardando aprovação · 待审核'); x.style.background = '#fff4d6'; x.style.color = '#6b4e00'; return x; };
@@ -1339,8 +1333,8 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   function baixarResumo() {
     if (!resumoVisivel) return; const { R, A, V, lojaDe } = resumoVisivel;
     // Detalhe 1 = apontamento de VM · Detalhe 2 = foto pendente · loja nas duas listas vira UMA linha só
-    const linhas = [['Tipo', 'Região', 'UF', 'Canal', 'Código', 'Loja', 'Promotor (tipo)', 'Promotor (nome)', 'Detalhe 1 (apontamento)', 'Detalhe 2 (foto)', 'Observação']];
-    const promCsv = (l) => { const pm = l && promotorDe(l); if (pm) return [pm.tipo, pm.nome]; const ev = l && promotorEnvio(l); return ev ? ['Não respondeu', ev.nome + ' (enviou foto)'] : ['', '']; };
+    const linhas = [['Tipo', 'Região', 'UF', 'Canal', 'Código', 'Loja', 'Promotor', 'Detalhe 1 (apontamento)', 'Detalhe 2 (foto)', 'Observação']];
+    const promCsv = (l) => { const pm = l && promotorDe(l); return [pm ? pm.tipo : '']; };
     R.forEach((x) => { const l = lojaDe(x.canal, x.loja_raw); linhas.push(['Foto reprovada', l ? l.regiao : '', x.uf || '', x.c, l ? l.codigo : String(x.loja_raw || ''), l ? l.loja : ''].concat(promCsv(l), [x.motivos || '', '', x.obs || ''])); });
     const porLoja = new Map(), chave = (l) => l.canal + '|' + codN(l.codigo);
     A.forEach((l) => porLoja.set(chave(l), { l, ap: true, v: false }));
