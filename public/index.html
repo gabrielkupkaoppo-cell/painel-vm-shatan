@@ -61,6 +61,41 @@ input[type=search]{min-width:min(100%,14rem)}
 .cob-plan div b{display:block;font-size:.8rem;color:var(--muted)} .cob-plan div.hoje{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok-bg)} .cob-plan div.feito{opacity:.6}
 .cob-bar{height:10px;border-radius:5px;background:var(--chip);overflow:hidden;display:flex;min-width:120px} .cob-bar i{display:block;height:100%}
 .cob-reg{display:grid;grid-template-columns:minmax(110px,160px) 1fr auto;gap:10px;align-items:center;font-size:.85rem;padding:4px 0}
+.v2-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--line)}
+.v2-tabs button{font:inherit;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 16px;cursor:pointer;color:var(--muted);font-size:.95rem}
+.v2-tabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.v2c{background:var(--panel,#fff);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.v2c>b:first-child,.v2c .tt{font-size:1rem}
+.v2row{display:flex;flex-wrap:wrap;gap:16px}.v2row>*{flex:1 1 380px;min-width:0}
+.v2-3{display:flex;flex-wrap:wrap;gap:12px}
+.v2-s{flex:1 1 200px;border-radius:12px;padding:14px 16px;border-top:5px solid}
+.v2-s b{font-size:2.3rem;line-height:1.1}.v2-s .pc{font-size:1.1rem;font-weight:700;margin-left:6px}.v2-s small{display:block;color:var(--muted);font-size:.78rem}
+.v2-s.o{background:#f3faf6;border-color:#1f7a4b;color:#1f7a4b}.v2-s.a{background:#fffaf0;border-color:#9a6b00;color:#9a6b00}.v2-s.p{background:#fdf3f3;border-color:#b33030;color:#b33030}
+.v2-bar{display:flex;height:16px;border-radius:999px;overflow:hidden;background:#eef1ef}.v2-bar i{display:block;height:100%}
+.v2-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.v2-k>*{background:#f7f9f8;border-radius:12px;padding:12px 14px;font:inherit;text-align:left;border:0;color:inherit}
+.v2-k button{cursor:pointer}.v2-k button[aria-pressed=true]{outline:2px solid var(--accent)}
+.v2-k b{display:block;font-size:1.5rem}.v2-k span{font-size:.8rem}.v2-k small{display:block;font-size:.72rem;color:var(--muted)}
+.v2-hb{display:grid;grid-template-columns:minmax(110px,200px) minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:.85rem}
+.v2-hb .t{height:11px;background:#eef1ef;border-radius:6px;overflow:hidden;display:flex}.v2-hb .t i{display:block;height:100%}
+.v2-pl{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.75rem;white-space:nowrap}
+.v2-pl.o{background:#e3f4e8;color:#1d6b3a}.v2-pl.a{background:#fff4d6;color:#6b4e00}.v2-pl.p{background:#fde8e8;color:#a32727}.v2-pl.n{background:#eef1ef;color:#4a524e}
+.v2-chips{display:flex;flex-wrap:wrap;gap:6px}.v2-chips button{font:inherit;font-size:.8rem;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.v2-chips button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.v2-mes{position:relative;height:200px;margin:22px 0 30px 40px}
+.v2-mes .g{position:absolute;left:0;right:0;border-top:1px solid #e3e8e5}.v2-mes .g span{position:absolute;left:-40px;top:-8px;width:34px;text-align:right;font-size:.7rem;color:var(--muted)}
+.v2-mes .meta{border-top:2px dashed #1b1f1d}.v2-mes .meta em{position:absolute;right:0;top:-18px;font-size:.7rem;font-weight:700;font-style:normal;background:#fff;padding:0 4px}
+.v2-mes .cols{position:absolute;inset:0;display:flex;gap:8px}
+.v2-mes .col{flex:1;display:flex;flex-direction:column;align-items:center}
+.v2-mes .bs{flex:1;display:flex;gap:6px;align-items:flex-end;width:100%;justify-content:center}
+.v2-mes .b{width:min(34px,40%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.v2-mes .b i{display:block;width:100%;border-radius:6px 6px 0 0}.v2-mes .b span{font-size:.72rem;font-weight:700;margin-bottom:2px}
+.v2-mes .col>small{position:absolute;bottom:-24px;font-size:.75rem;font-weight:600}
+.v2-mes .parc i{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.4) 0 6px,transparent 6px 12px)}
+.v2-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:.78rem}.v2-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+dialog.v2-h{border:0;border-radius:16px;padding:0;width:min(920px,calc(100% - 24px));max-height:90vh}dialog.v2-h::backdrop{background:rgba(27,31,29,.45)}
+.v2-tl{display:grid;grid-template-columns:96px 16px minmax(0,1fr);gap:10px}.v2-tl .dot{width:12px;height:12px;border-radius:50%;margin-top:4px}
+@media (max-width:640px){#v2 table thead{display:none}#v2 table tr{display:block;border-top:1px solid var(--line);padding:10px 4px}#v2 table td{display:block;border:0;padding:2px 0}}
 .pb{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:9px;background:var(--warn-bg);color:var(--warn);margin:1px 3px 1px 0;white-space:nowrap}
 .st-ok{color:var(--ok);font-weight:600} .st-conf{color:#3949ab;font-weight:600} .st-ab{color:var(--warn);font-weight:600} .st-sr{color:var(--bad);font-weight:600}
 .tl{list-style:none;margin:10px 0;padding:0 0 0 6px;border-left:3px solid var(--line)}
@@ -293,6 +328,23 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   <span class="who"><span class="ver" title="Versão do site">versão 18/11 14:50</span><span id="who"></span><span class="tag" id="who-role"></span><button class="btn" type="button" id="login-btn" hidden style="background:#fff;color:var(--accent);border-color:#fff;font-weight:700">🔐 Entrar · 登录</button><button class="linkbtn" type="button" id="logout">Sair · 退出</button></span>
 </nav>
 <section id="pane-painel" role="tabpanel" aria-labelledby="tab-painel">
+<div class="wrap" id="v2" hidden>
+  <div class="head">
+    <div><h1>Painel VM<span class="zh">体验台陈列看板</span></h1>
+    <p class="note" id="v2-sub">Foto vale 30 dias após a aprovação · apontamento tem 7 dias para corrigir · 照片有效期30天，问题7天内整改</p></div>
+    <div><button class="btn" type="button" id="v2-copy">Copiar tudo · 复制</button> <button class="btn" type="button" id="v2-old">Painel detalhado (antigo) · 旧版看板</button></div>
+  </div>
+  <div class="v2-tabs" role="tablist" aria-label="Categoria">
+    <button type="button" role="tab" data-c="g" aria-selected="true">Visão geral · 总览</button>
+    <button type="button" role="tab" data-c="e" aria-selected="false">Mesa de experiência · 体验台</button>
+    <button type="button" role="tab" data-c="m" aria-selected="false">Multimarcas e operadoras · 多品牌</button>
+  </div>
+  <div class="bar"><select id="v2-uf" aria-label="Estado"></select> <select id="v2-canal" aria-label="Canal"></select> <select id="v2-prom" aria-label="Tipo de promotor"><option value="">Promotor: todos · 全部</option><option value="Fixo">Fixo · 固定</option><option value="Híbrido">Híbrido · 兼职</option><option value="Sem promotor">Sem promotor · 无</option><option value="-">Não respondeu · 未回答</option></select> <span class="note" id="v2-upd"></span></div>
+  <div class="msg" id="v2-msg" role="status" hidden></div>
+  <div id="v2-corpo"></div>
+</div>
+<div id="v2-antigo">
+  <div style="max-width:1320px;margin:0 auto 8px" id="v2-volta" hidden><button class="btn" type="button" id="v2-novo">← Voltar ao painel novo · 返回新版</button></div>
   <div class="imp" id="imp" hidden>
     <button class="btn ok" id="imp-btn" type="button">Atualizar painel com o Excel · 导入Excel</button>
     <input type="file" id="imp-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
@@ -300,6 +352,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     <span class="note" id="imp-info" role="status"></span>
   </div>
   <iframe id="painel" src="painel.html?v=202611101615" title="Painel VM"></iframe>
+</div>
 </section>
 <section id="pane-rev" role="tabpanel" aria-labelledby="tab-rev" hidden>
 <div class="wrap">
@@ -591,7 +644,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     showView('v-app');
     $('#who').textContent = perfil.nome || perfil.email;
     $('#who-role').textContent = isAdmin() ? 'Administrador · 管理员' : ('Leitor · ' + ((perfil.estados || []).join(', ') || 'sem estado'));
-    $('#tab-resumo').hidden = false; $('#tab-painel').hidden = isRegional();
+    $('#tab-resumo').hidden = false; $('#tab-painel').hidden = isRegional(); $('#v2').hidden = !isAdmin(); $('#v2-antigo').hidden = isAdmin();
     $('#tab-rev').hidden = !isAdmin(); $('#tab-users').hidden = !isAdmin(); $('#tab-susp').hidden = !isAdmin(); $('#tab-novas').hidden = true; /* aba Códigos errados desativada */ $('#tab-cob').hidden = !isAdmin(); $('#tab-inst').hidden = !isAdmin();
     $('#imp').hidden = true; // importação do Excel desativada: o painel vem do Feishu
     ligarAdminPainel();
@@ -659,6 +712,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
         return Object.assign({}, l, { nota_site: txt, observacao: txt + (l.observacao ? ' · ' + l.observacao : '') });
       });
       w.dash._load({ lojas: lojasVis, historico: d.historico || [], prioridades: d.prioridades || [] }, { fotos: fotosLoader });
+      v2Lojas = lojasVis; if (isAdmin()) v2Render();
       desenharDispensadas();
       painelOk = true;
     } catch (e) {
@@ -698,6 +752,293 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   const promBusca = (m, l) => m.get(l.canal + '|' + normCod(l.codigo)) || (l.codigo ? m.get(l.canal + '|#' + digCod(l.codigo)) : null) || null;
   const promotorDe = (l) => promBusca(promotores, l);   // resposta mais recente de "Essa Loja Possui Promotor?"
 
+  // ---------- Painel novo: situação por validade (foto vale 30 dias após a aprovação; apontamento tem 7 dias) ----------
+  // Lê as decisões já registradas (Aprovado / Aprovado com apontamento = Aprovado com motivos / Reprovado). Não muda a aprovação.
+  let v2Lojas = null;
+  const V2 = { cat: 'g', env: null, rev: null, lista: null, filtroS: '', carregando: null, textos: [] };
+  const V2_VAL = 30, V2_AP = 7, DIA_MS = 864e5;
+  const V2_OPER = new Set(['Claro', 'Vivo', 'Tim', 'Fast']);
+  const v2Cat = (l) => (l.multimarcas === true || l.multimarcas === 'true' || V2_OPER.has(l.canal)) ? 'm' : Number(l.mesas) > 0 ? 'e' : null;
+  const V2_CATN = { e: 'Mesa de experiência · 体验台', m: 'Multimarcas e operadoras · 多品牌' };
+  const V2_WHY = { vencida: 'Foto vencida (30+ dias)', apvenc: 'Apontamento não corrigido em 7 dias', aguard: 'Enviou, aguardando aprovação', reprov: 'Reprovada, não reenviou', nunca: 'Sem foto aprovada' };
+  const fdia = (d) => d ? d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '—';
+  const E = (tag, css, ...kids) => { const x = document.createElement(tag); if (css) x.style.cssText = css; kids.flat().forEach((k) => { if (k == null || k === false) return; x.appendChild(k instanceof Node ? k : document.createTextNode(String(k))); }); return x; };
+  const C = (tag, cls, ...kids) => { const x = E(tag, '', ...kids); if (cls) x.className = cls; return x; };
+  async function v2Dados(force) {
+    if (V2.env && !force) return;
+    if (V2.carregando) return V2.carregando;
+    V2.carregando = (async () => {
+      const [env, rev] = await Promise.all([getAll('/rest/v1/envios?select=key,data,canal,loja_raw&order=data.asc'), getAll('/rest/v1/revisoes?select=key,status,motivos,obs,revisado_em,canal_corrigido,loja_corrigida')]);
+      V2.env = env || []; V2.rev = rev || [];
+    })();
+    try { await V2.carregando; } finally { V2.carregando = null; }
+  }
+  // lojas + linha do tempo de decisões de cada uma
+  function v2Base() {
+    const lojas = (v2Lojas || []).map((l) => Object.assign({}, l, { cat: v2Cat(l) })).filter((l) => l.cat);
+    const idx = new Map();
+    lojas.forEach((l) => { const k1 = l.canal + '|' + normCod(l.codigo), k2 = l.canal + '|#' + digCod(l.codigo);
+      if (!idx.has(k1)) idx.set(k1, l); if (!idx.has(k2)) idx.set(k2, l); else if (idx.get(k2) !== l) idx.set(k2, false); });
+    const achar = (canal, raw) => { const c = canalNorm(canal); return idx.get(c + '|' + normCod(raw)) || idx.get(c + '|#' + digCod(raw)) || null; };
+    const revBy = new Map((V2.rev || []).map((r) => [r.key, r]));
+    const ev = new Map();
+    (V2.env || []).forEach((e) => {
+      const r = revBy.get(e.key);
+      if (r && (r.status === 'Descartado' || r.status === 'Substituído')) return;
+      const l = achar(r && r.canal_corrigido ? r.canal_corrigido : e.canal, r && r.loja_corrigida ? r.loja_corrigida : e.loja_raw); if (!l) return;
+      const x = ev.get(l.id) || { dec: [], pend: [] }; ev.set(l.id, x);
+      const de = new Date(e.data);
+      if (!r || !r.status) { x.pend.push({ d: de, key: e.key }); return; }
+      if (r.status !== 'Aprovado' && r.status !== 'Reprovado') return;
+      const mot = String(r.motivos || '').split(/;\s*/).map((t) => t.trim()).filter(Boolean);
+      x.dec.push({ d: new Date(r.revisado_em || e.data), env: de, key: e.key, st: r.status === 'Reprovado' ? 'R' : mot.length ? 'P' : 'A', mot, obs: String(r.obs || '').trim() });
+    });
+    ev.forEach((x) => x.dec.sort((a, b) => a.d - b.d));
+    return { lojas, ev };
+  }
+  function v2St(x, T) {
+    const ds = x ? x.dec.filter((v) => v.d <= T) : []; const u = ds[ds.length - 1] || null;
+    const pend = x ? x.pend.filter((p) => p.d <= T && (!u || p.d > u.env)) : [];
+    const why = (w) => pend.length ? 'aguard' : w;
+    if (!u) return { s: 'p', why: why('nunca'), u, pend };
+    if (u.st === 'R') return { s: 'p', why: why('reprov'), u, pend };
+    const lim = u.st === 'A' ? V2_VAL : V2_AP, vence = new Date(u.d.getTime() + lim * DIA_MS);
+    if (T < vence) return { s: u.st === 'A' ? 'o' : 'a', u, vence, pend };
+    return { s: 'p', why: why(u.st === 'A' ? 'vencida' : 'apvenc'), u, pend, venceu: vence };
+  }
+  function v2Stats(L, B, T) {
+    const t = { n: L.length, o: 0, a: 0, p: 0, why: {}, v7: [], ap2: [], mes: 0, aguard: 0 };
+    const ini = new Date(T.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 8) + '01T00:00:00-03:00');
+    L.forEach((l) => { const x = B.ev.get(l.id), st = v2St(x, T); l._st = st; t[st.s]++;
+      if (st.s === 'p') t.why[st.why] = (t.why[st.why] || 0) + 1;
+      if (st.s === 'o' && st.vence - T <= 7 * DIA_MS) t.v7.push(l);
+      if (st.s === 'a' && st.vence - T <= 2 * DIA_MS) t.ap2.push(l);
+      if (st.pend.length) t.aguard++;
+      if (x && x.dec.some((v) => v.st !== 'R' && v.d >= ini && v.d <= T)) t.mes++; });
+    const pc = (v) => t.n ? Math.round(v * 100 / t.n) : 0;
+    t.po = pc(t.o); t.pa = pc(t.a); t.pp = pc(t.p); t.emdia = pc(t.o + t.a); t.pmes = pc(t.mes);
+    return t;
+  }
+  function v2Qual(L, B, T) {
+    const desde = new Date(T.getTime() - 90 * DIA_MS); let A = 0, P = 0, R = 0, corrOk = 0, corrTot = 0, tempos = [], rein = 0; const mot = {};
+    L.forEach((l) => { const x = B.ev.get(l.id); if (!x) return; const ds = x.dec.filter((v) => v.d <= T);
+      ds.forEach((v, i) => { if (v.d < desde) return; if (v.st === 'A') A++; else if (v.st === 'R') R++; else { P++; v.mot.forEach((m) => { mot[m] = (mot[m] || 0) + 1; });
+        const fix = ds.slice(i + 1).find((w) => w.st === 'A');
+        if (T - v.d >= V2_AP * DIA_MS) { corrTot++; if (fix && fix.d - v.d <= V2_AP * DIA_MS) corrOk++; }
+        if (fix) tempos.push((fix.d - v.d) / DIA_MS); } });
+      const ap = ds.filter((v) => v.st !== 'R'); if (ap.length >= 2 && ap[ap.length - 1].st === 'P' && ap[ap.length - 2].st === 'P') rein++; });
+    const tot = A + P + R;
+    return { prim: tot ? Math.round(A * 100 / tot) + '%' : '—', corr: corrTot ? Math.round(corrOk * 100 / corrTot) + '%' : '—', tempo: tempos.length ? (tempos.reduce((a, b) => a + b, 0) / tempos.length).toFixed(1).replace('.', ',') + ' dias' : '—', rein, P,
+      top: Object.entries(mot).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([m, v]) => [m, P ? Math.round(v * 100 / P) : 0]) };
+  }
+  // fim de cada mês (o mês atual = agora), desde o primeiro mês com decisão (no máx. 6)
+  function v2Meses(B, agora) {
+    let ini = null; B.ev.forEach((x) => { if (x.dec[0] && (!ini || x.dec[0].d < ini)) ini = x.dec[0].d; });
+    if (!ini) return [];
+    const hoje = agora.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }); let y = +hoje.slice(0, 4), m = +hoje.slice(5, 7); const out = [];
+    for (let i = 0; i < 6; i++) {
+      const fim = i === 0 ? agora : new Date(Date.UTC(y, m, 1, 3) - 1);   // último instante do mês (horário de Brasília)
+      if (i > 0 && fim < ini) break;
+      out.unshift({ nome: new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString('pt-BR', { month: 'short', timeZone: 'UTC' }).replace('.', ''), T: fim, parcial: i === 0 });
+      m--; if (!m) { m = 12; y--; }
+    }
+    return out;
+  }
+  function v2Filtrar(B) {
+    const uf = $('#v2-uf').value, fc = canaisDe('v2-canal'), fp = $('#v2-prom').value;
+    return B.lojas.filter((l) => (!uf || l.uf === uf || ('R:' + l.regiao) === uf) && okCanal(fc, l.canal) && (!fp || (fp === '-' ? !promotorDe(l) : (promotorDe(l) || {}).tipo === fp)));
+  }
+  function v2Opcoes(B) {
+    const su = $('#v2-uf'), cur = su.value; const regs = [...new Set(B.lojas.map((l) => l.regiao).filter(Boolean))].sort(), ufs = [...new Set(B.lojas.map((l) => l.uf).filter(Boolean))].sort();
+    su.replaceChildren(new Option('Todos os estados · 全部州', ''), ...regs.map((r) => new Option('Região ' + r, 'R:' + r)), ...ufs.map((u) => new Option(u, u))); su.value = [...su.options].some((o) => o.value === cur) ? cur : '';
+    const sc = $('#v2-canal'), cc = sc.value; const cns = [...new Set(B.lojas.filter((l) => V2.cat === 'g' || l.cat === V2.cat).map((l) => l.canal))].sort();
+    if ([...sc.options].map((o) => o.value).join('|') !== ['', ...cns].join('|')) { sc.replaceChildren(new Option('Todos os canais · 全部渠道', ''), ...cns.map((c) => new Option(c, c))); sc.value = cns.includes(cc) ? cc : ''; }
+  }
+  const v2Pill = (s, t) => C('span', 'v2-pl ' + s, t);
+  const v2PromPill = (l) => { const pm = promotorDe(l); if (!pm) return '—'; return v2Pill(pm.tipo === 'Fixo' ? 'o' : pm.tipo === 'Híbrido' ? 'a' : 'n', pm.tipo); };
+  const v2Nome = (l) => l.canal + ' ' + l.codigo + ' · ' + titulo(l.loja);
+  const v2Falta = (l, T) => { const st = l._st; const dias = (d) => Math.ceil((d - T) / DIA_MS);
+    if (st.s === 'o') { const n = dias(st.vence); return 'Válida até ' + fdia(new Date(st.vence - 1)) + (n <= 7 ? ' · vence em ' + n + (n === 1 ? ' dia' : ' dias') : ''); }
+    if (st.s === 'a') { const n = dias(st.vence); return 'Corrigir "' + st.u.mot.join('; ') + '" até ' + fdia(new Date(st.vence - 1)) + ' · ' + (n <= 1 ? 'último dia' : 'faltam ' + n + ' dias'); }
+    if (st.why === 'aguard') return 'Enviou em ' + fdia(st.pend[st.pend.length - 1].d) + ' · aguardando aprovação';
+    if (st.why === 'vencida') return 'Foto vencida em ' + fdia(st.venceu) + ' · mandar foto nova';
+    if (st.why === 'apvenc') return 'Apontamento não corrigido (venceu ' + fdia(st.venceu) + ') · mandar foto corrigida';
+    if (st.why === 'reprov') return 'Reprovada em ' + fdia(st.u.d) + ' (' + (st.u.mot.join('; ') || '—') + ') · reenviar';
+    return 'Sem foto aprovada · mandar foto'; };
+  const v2SitTxt = { o: 'OK · 合格', a: 'Com apontamento · 有问题', p: 'Pendente · 待处理' };
+  // ---------- desenho ----------
+  function v2Tres(t) {
+    const box = (k, tit, v, pc, sub) => C('div', 'v2-s ' + k, E('span', 'font-size:.85rem;font-weight:600;color:#3b423e;display:block', tit), E('div', '', E('b', '', String(v)), C('span', 'pc', pc + '%')), E('small', '', sub));
+    const bar = C('div', 'v2-bar'); [['#2e9a5e', t.po], ['#e0a100', t.pa], ['#d64545', t.pp]].forEach(([c, v]) => { if (v) bar.appendChild(E('i', 'width:' + v + '%;background:' + c)); });
+    return C('div', 'v2c', E('div', 'display:flex;flex-wrap:wrap;gap:12px', box('o', 'Lojas OK · 合格', t.o, t.po, 'aprovadas sem apontamento, dentro dos 30 dias'), box('a', 'Com apontamento · 有问题', t.a, t.pa, 'aprovadas com ressalva, dentro dos 7 dias para corrigir'), box('p', 'Pendentes · 待处理', t.p, t.pp, 'precisam mandar foto nova ou regularizar')), bar, E('span', 'font-size:.78rem;color:var(--muted)', t.n + ' lojas nesta seleção'));
+  }
+  function v2Termo(t, ant) {
+    const a = C('div', 'v2c', E('span', 'font-size:.75rem;font-weight:700;color:var(--accent);letter-spacing:.05em;text-transform:uppercase', 'Em dia agora · 当前有效'),
+      E('div', 'display:flex;align-items:baseline;gap:10px;flex-wrap:wrap', E('span', 'font-size:2.6rem;font-weight:700;line-height:1;color:var(--accent)', t.emdia + '%'), E('span', 'font-size:.85rem', 'OK + com apontamento no prazo · ' + (t.o + t.a) + ' de ' + t.n)),
+      E('div', 'position:relative;height:16px;border-radius:999px;background:#eef1ef', E('div', 'width:' + t.emdia + '%;height:100%;border-radius:999px;background:#2e9a5e'), E('div', 'position:absolute;left:90%;top:-5px;bottom:-5px;width:2px;background:#1b1f1d')),
+      E('span', 'font-size:.78rem;color:var(--muted)', 'Meta 90%' + (ant != null ? ' · mês passado fechou com ' + ant + '%' : '')));
+    const b = C('div', 'v2c', E('span', 'font-size:.75rem;font-weight:700;color:#3b6fd1;letter-spacing:.05em;text-transform:uppercase', 'No mês · 本月'),
+      E('div', 'display:flex;align-items:baseline;gap:10px;flex-wrap:wrap', E('span', 'font-size:2.6rem;font-weight:700;line-height:1', t.pmes + '%'), E('span', 'font-size:.85rem', 'tiveram foto aprovada este mês · ' + t.mes + ' de ' + t.n)),
+      E('div', 'height:16px;border-radius:999px;background:#eef1ef', E('div', 'width:' + t.pmes + '%;height:100%;border-radius:999px;background:#3b6fd1')),
+      E('span', 'font-size:.78rem;color:var(--muted)', 'Vai de 0 a 100% dentro do mês · não zera o prazo de ninguém'));
+    return E('div', '', C('div', 'v2row', a, b));
+  }
+  function v2Acoes(t, L) {
+    const tiles = C('div', 'v2-k');
+    const tile = (key, v, txt, bg, cor, lst) => { const b = E('button', 'background:' + bg, E('b', 'color:' + cor, String(v)), E('span', '', txt)); b.type = 'button'; b.setAttribute('aria-pressed', String(V2.lista === key));
+      b.addEventListener('click', () => { V2.lista = V2.lista === key ? null : key; v2Render(); }); tiles.appendChild(b); };
+    tile('ap2', t.ap2.length, 'apontamentos vencem em até 2 dias (viram pendente)', '#fde8e8', '#a32727');
+    tile('v7', t.v7.length, 'fotos OK vencem nos próximos 7 dias', '#fff7e3', '#7a5600');
+    tile('venc', (t.why.vencida || 0) + (t.why.apvenc || 0), 'vencidas (foto ou apontamento)', '#fdf3f3', '#b33030');
+    tile('aguard', t.aguard, 'lojas com foto esperando aprovação', '#f7f9f8', '#1b1f1d');
+    const motivos = C('div', 'v2c', E('b', '', 'Por que estão pendentes · 待处理原因'));
+    const tot = Math.max(1, t.p); Object.keys(V2_WHY).forEach((k) => { const v = t.why[k] || 0; motivos.appendChild(C('div', 'v2-hb', E('span', '', V2_WHY[k]), C('div', 't', E('i', 'width:' + Math.round(v * 100 / tot) + '%;background:#d64545')), E('b', '', String(v)))); });
+    return C('div', 'v2row', C('div', 'v2c', E('b', '', 'Para hoje · 今日 '), E('span', 'font-size:.78rem;color:var(--muted)', 'Clique para ver a lista pronta para copiar'), tiles), motivos);
+  }
+  function v2Qualidade(q) {
+    const k = C('div', 'v2-k'); [[q.prim, 'avaliações aprovadas sem apontamento', 'últimos 90 dias'], [q.corr, 'apontamentos corrigidos em 7 dias', 'os outros viraram pendente'], [q.tempo, 'tempo médio de correção', 'do apontamento até a foto aprovada'], [String(q.rein), 'lojas reincidentes', 'apontamento nas 2 últimas aprovações']]
+      .forEach(([v, t, s]) => k.appendChild(E('div', '', E('b', '', v), E('span', '', t), E('small', '', s))));
+    const c = C('div', 'v2c', E('b', '', 'Qualidade do VM · 陈列质量'), k, E('span', 'font-size:.85rem;font-weight:600', 'Apontamentos mais comuns (% das aprovações com apontamento, 90 dias)'));
+    if (!q.top.length) c.appendChild(E('span', 'font-size:.8rem;color:var(--muted)', 'Nenhum apontamento nos últimos 90 dias.'));
+    const mx = Math.max(1, ...q.top.map((x) => x[1])); q.top.forEach(([m, v]) => c.appendChild(C('div', 'v2-hb', E('span', '', m), C('div', 't', E('i', 'width:' + Math.round(v * 100 / mx) + '%;background:#e0a100')), E('span', '', v + '%'))));
+    return c;
+  }
+  function v2Tabela(titulo, cols, linhas) {
+    const t = el('table'); const h = el('tr'); cols.forEach((x) => h.appendChild(el('th', null, x))); const th = el('thead'); th.appendChild(h); t.appendChild(th);
+    const tb = el('tbody'); linhas.forEach((cells) => { const tr = el('tr'); cells.forEach((v) => { const td = el('td'); if (v instanceof Node) td.appendChild(v); else td.textContent = v == null ? '' : String(v); tr.appendChild(td); }); tb.appendChild(tr); }); t.appendChild(tb);
+    return C('div', 'v2c', E('b', '', titulo), E('div', 'overflow-x:auto', t));
+  }
+  function v2Canais(L, B, T) {
+    const por = {}; L.forEach((l) => { (por[l.canal] = por[l.canal] || []).push(l); });
+    return v2Tabela('Por canal · 按渠道', ['Canal', 'Lojas', 'OK', 'Apontamento', 'Pendente', '% OK'], Object.keys(por).sort((a, b) => por[b].length - por[a].length).map((c) => { const t = v2Stats(por[c], B, T);
+      const bar = E('div', 'display:flex;align-items:center;gap:8px;min-width:130px', E('div', 'flex:1;display:flex;height:8px;border-radius:999px;overflow:hidden;background:#eef1ef', E('i', 'display:block;width:' + t.po + '%;background:#2e9a5e'), E('i', 'display:block;width:' + t.pa + '%;background:#e0a100')), E('b', '', t.po + '%'));
+      return [c, t.n, t.o, t.a, t.p, bar]; }));
+  }
+  function v2Regioes(L, B, T) {
+    const por = {}; L.forEach((l) => { (por[l.regiao || '—'] = por[l.regiao || '—'] || []).push(l); });
+    const c = C('div', 'v2c', E('b', '', 'Por região · 按区域 '), E('span', 'font-size:.78rem;color:var(--muted)', '% OK · % apontamento · % pendente'));
+    Object.keys(por).sort().forEach((r) => { const t = v2Stats(por[r], B, T); c.appendChild(C('div', 'v2-hb', E('span', '', r), C('div', 't', E('i', 'width:' + t.po + '%;background:#2e9a5e'), E('i', 'width:' + t.pa + '%;background:#e0a100'), E('i', 'width:' + t.pp + '%;background:#d64545')), E('b', '', t.po + '%'))); });
+    return c;
+  }
+  function v2MesBarras(meses, series) {   // series: [{nome, cor, val:[%...]}]
+    const g = C('div', 'v2-mes'); [0, 25, 50, 75, 100].forEach((v) => { const d = C('div', 'g'); d.style.bottom = v + '%'; d.appendChild(E('span', '', v + '%')); g.appendChild(d); });
+    const mt = C('div', 'g meta'); mt.style.bottom = '90%'; mt.appendChild(E('em', '', 'meta 90%')); g.appendChild(mt);
+    const cols = C('div', 'cols'); meses.forEach((m, i) => { const col = C('div', 'col' + (m.parcial ? ' parc' : '')); const bs = C('div', 'bs');
+      series.forEach((s) => { const v = s.val[i]; bs.appendChild(C('div', 'b', E('span', 'color:' + s.cor, v + '%'), E('i', 'height:' + v + '%;background:' + s.cor))); });
+      col.append(bs, E('small', '', m.nome + (m.parcial ? ' (parcial)' : ''))); cols.appendChild(col); });
+    g.appendChild(cols); return g;
+  }
+  function v2Mes(L, B, meses) {
+    const vals = meses.map((m) => v2Stats(L, B, m.T));
+    const c = C('div', 'v2c', E('b', '', 'Mês a mês · 月度 '), E('span', 'font-size:.78rem;color:var(--muted)', '% de lojas OK / com apontamento / pendentes no último dia de cada mês'));
+    meses.forEach((m, i) => { const t = vals[i]; c.appendChild(C('div', 'v2-hb', E('span', '', m.nome + (m.parcial ? ' (parcial)' : '')), C('div', 't', E('i', 'width:' + t.po + '%;background:#2e9a5e'), E('i', 'width:' + t.pa + '%;background:#e0a100'), E('i', 'width:' + t.pp + '%;background:#d64545')), E('b', '', t.po + '%'))); });
+    return c;
+  }
+  function v2Lista(titulo, L, T, comChips) {
+    const s = V2.filtroS; const ord = { p: 0, a: 1, o: 2 };
+    const vis = L.filter((l) => !comChips || !s || l._st.s === s).sort((a, b) => ord[a._st.s] - ord[b._st.s] || ((a._st.vence || 0) - (b._st.vence || 0)) || String(a.uf).localeCompare(String(b.uf)));
+    const head = E('div', 'display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between', E('b', '', titulo + ' — ' + vis.length));
+    if (comChips) { const ch = C('div', 'v2-chips'); [['', 'Todas · ' + L.length], ['o', 'OK · ' + L.filter((l) => l._st.s === 'o').length], ['a', 'Com apontamento · ' + L.filter((l) => l._st.s === 'a').length], ['p', 'Pendentes · ' + L.filter((l) => l._st.s === 'p').length]]
+      .forEach(([k, t]) => { const b = E('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(s === k)); b.addEventListener('click', () => { V2.filtroS = k; v2Render(); }); ch.appendChild(b); }); head.appendChild(ch); }
+    const txt = '*' + titulo.split(' · ')[0] + ' — ' + vis.length + '*' + (vis.length ? '\n' + vis.map((l) => '• ' + v2Nome(l) + ' (' + [titulo(l.cidade), l.uf].filter(Boolean).join('/') + ') — ' + v2SitTxt[l._st.s].split(' · ')[0] + ' — ' + v2Falta(l, T)).join('\n') : '');
+    V2.textos.push(txt);
+    const cp = el('button', 'btn', 'Copiar lista · 复制'); cp.type = 'button'; cp.addEventListener('click', () => copiarTxt(cp, txt)); head.appendChild(cp);
+    const linhas = vis.map((l) => { const hb = el('button', 'btn', 'Histórico · 记录'); hb.type = 'button'; hb.addEventListener('click', () => v2Historico(l));
+      return [v2Nome(l), [titulo(l.cidade), l.uf].filter(Boolean).join(' / '), v2PromPill(l), v2Pill(l._st.s, v2SitTxt[l._st.s]), v2Falta(l, T), l._st.u && l._st.u.st !== 'R' ? fdia(l._st.u.d) : '—', hb]; });
+    const t = v2Tabela('', ['Loja · 门店', 'Cidade / UF', 'Promotor', 'Situação', 'O que falta · 说明', 'Última aprovação', ''], linhas);
+    t.firstChild.replaceWith(head); if (!vis.length) t.appendChild(E('p', 'margin:0;font-size:.85rem;color:var(--muted)', 'Nenhuma loja aqui. 👏'));
+    return t;
+  }
+  function v2Geral(L, B, T, meses) {
+    const box = $('#v2-corpo'); const t = v2Stats(L, B, T); box.appendChild(v2Tres(t));
+    const cats = ['e', 'm'].map((c) => { const Lc = L.filter((l) => l.cat === c), tc = v2Stats(Lc, B, T), q = v2Qual(Lc, B, T);
+      const k = (v, t2, cor) => E('div', 'border-radius:10px;padding:10px 12px;background:' + cor[0] + ';border-top:4px solid ' + cor[1], E('b', 'font-size:1.5rem;color:' + cor[1], v + '%'), E('div', 'font-size:.78rem', t2));
+      const bar = C('div', 'v2-bar'); [['#2e9a5e', tc.po], ['#e0a100', tc.pa], ['#d64545', tc.pp]].forEach(([cc, v]) => { if (v) bar.appendChild(E('i', 'width:' + v + '%;background:' + cc)); });
+      const abrir = el('button', 'btn', 'Abrir painel →'); abrir.type = 'button'; abrir.addEventListener('click', () => { V2.cat = c; V2.lista = null; v2Render(); });
+      return C('div', 'v2c', E('div', 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap', E('b', 'font-size:1.05rem', V2_CATN[c]), abrir), E('span', 'font-size:.78rem;color:var(--muted)', tc.n + ' lojas'),
+        E('div', 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px', k(tc.po, 'OK · ' + tc.o, ['#f3faf6', '#1f7a4b']), k(tc.pa, 'Apontamento · ' + tc.a, ['#fffaf0', '#9a6b00']), k(tc.pp, 'Pendente · ' + tc.p, ['#fdf3f3', '#b33030'])), bar,
+        E('div', 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:.78rem', E('div', '', E('b', 'display:block;font-size:1.1rem', tc.emdia + '%'), 'em dia agora'), E('div', '', E('b', 'display:block;font-size:1.1rem', tc.pmes + '%'), 'aprovadas no mês'), E('div', '', E('b', 'display:block;font-size:1.1rem', q.prim), 'sem apontamento (90 dias)')),
+        E('span', 'font-size:.78rem;color:var(--muted)', 'Apontamento mais comum: ', E('b', 'color:var(--text,#1b1f1d)', q.top[0] ? q.top[0][0] + ' (' + q.top[0][1] + '%)' : '—'))); });
+    box.appendChild(C('div', 'v2row', ...cats));
+    box.appendChild(v2Acoes(t, L));
+    if (V2.lista) box.appendChild(v2ListaDia(L, t, T));
+    // mês a mês por categoria + promotor
+    const s = ['e', 'm'].map((c, i) => ({ cor: i ? '#3b6fd1' : '#2e9a5e', val: meses.map((m) => v2Stats(L.filter((l) => l.cat === c), B, m.T).po) }));
+    const mes = C('div', 'v2c', E('div', 'display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px', E('div', '', E('b', '', 'Lojas OK por mês · 月度对比'), E('div', 'font-size:.78rem;color:var(--muted)', '% de lojas OK no último dia de cada mês')),
+      C('div', 'v2-leg', E('span', '', E('i', 'background:#2e9a5e'), 'Mesa de experiência'), E('span', '', E('i', 'background:#3b6fd1'), 'Multimarcas e operadoras'))), v2MesBarras(meses, s));
+    if (meses.length > 1) { const dif = (v) => (v >= 0 ? '+' : '') + v + ' p.p.'; mes.appendChild(E('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px',
+      ...s.map((x, i) => E('div', 'border-radius:10px;padding:10px 12px;font-size:.78rem;background:' + (i ? '#eef3fc' : '#f3faf6'), E('b', 'font-size:1rem;color:' + x.cor, dif(x.val[x.val.length - 1] - x.val[0])), ' ' + (i ? 'Multimarcas' : 'Mesa de experiência') + ' desde ' + meses[0].nome + ' · ' + (x.val[x.val.length - 1] >= 90 ? 'meta atingida' : 'faltam ' + (90 - x.val[x.val.length - 1]) + ' p.p. para a meta'))))); }
+    const pr = C('div', 'v2c', E('b', '', 'Por tipo de promotor · 按促销员类型 '), E('span', 'font-size:.78rem;color:var(--muted)', '% de lojas OK'));
+    [['Fixo', (l) => (promotorDe(l) || {}).tipo === 'Fixo'], ['Híbrido', (l) => (promotorDe(l) || {}).tipo === 'Híbrido'], ['Sem promotor', (l) => (promotorDe(l) || {}).tipo === 'Sem promotor'], ['Não respondeu', (l) => !promotorDe(l)]].forEach(([n, f]) => {
+      const Lp = L.filter(f), tp = v2Stats(Lp, B, T); pr.appendChild(C('div', 'v2-hb', E('span', '', n + ' (' + Lp.length + ')'), C('div', 't', E('i', 'width:' + tp.po + '%;background:' + (n === 'Não respondeu' ? '#9aa39e' : '#2e9a5e'))), E('b', '', Lp.length ? tp.po + '%' : '—'))); });
+    box.appendChild(C('div', 'v2row', mes, pr));
+    box.appendChild(C('div', 'v2c', E('b', '', 'Como a situação é calculada · 规则'), E('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;font-size:.85rem',
+      E('div', 'background:#f3faf6;border-radius:10px;padding:10px 12px', E('b', 'color:#1f7a4b', 'OK'), E('br'), 'Última foto aprovada sem apontamento, há menos de 30 dias.'),
+      E('div', 'background:#fffaf0;border-radius:10px;padding:10px 12px', E('b', 'color:#9a6b00', 'Com apontamento'), E('br'), 'Aprovada com apontamento há menos de 7 dias. Foto nova aprovada sem apontamento → volta para OK.'),
+      E('div', 'background:#fdf3f3;border-radius:10px;padding:10px 12px', E('b', 'color:#b33030', 'Pendente'), E('br'), 'Foto vencida (30+ dias) · apontamento não corrigido em 7 dias · reprovada sem reenvio · sem foto aprovada · enviou e aguarda aprovação.')),
+      E('span', 'font-size:.78rem;color:var(--muted)', 'A aprovação continua igual (Aprovar · Aprovar com apontamento · Reprovar). O painel só lê as datas das decisões.')));
+  }
+  function v2ListaDia(L, t, T) {
+    const m = { ap2: ['Apontamentos que vencem em até 2 dias', t.ap2], v7: ['Fotos OK que vencem nos próximos 7 dias', t.v7], venc: ['Vencidas (foto ou apontamento)', L.filter((l) => l._st.s === 'p' && (l._st.why === 'vencida' || l._st.why === 'apvenc'))], aguard: ['Lojas com foto esperando aprovação', L.filter((l) => l._st.pend.length)] }[V2.lista];
+    return v2Lista(m[0], m[1], T, false);
+  }
+  function v2Categoria(c, L, B, T, meses) {
+    const box = $('#v2-corpo'); const Lc = L.filter((l) => l.cat === c); const t = v2Stats(Lc, B, T);
+    const ant = meses.length > 1 ? v2Stats(Lc, B, meses[meses.length - 2].T).emdia : null;
+    box.appendChild(v2Tres(t)); box.appendChild(v2Termo(t, ant)); box.appendChild(v2Acoes(t, Lc));
+    if (V2.lista) box.appendChild(v2ListaDia(Lc, t, T));
+    box.appendChild(v2Qualidade(v2Qual(Lc, B, T)));
+    box.appendChild(C('div', 'v2row', v2Canais(Lc, B, T), E('div', 'display:flex;flex-direction:column;gap:16px', v2Regioes(Lc, B, T), v2Mes(Lc, B, meses))));
+    v2Stats(Lc, B, T); box.appendChild(v2Lista('Lojas · 门店', Lc, T, true));
+  }
+  async function v2Render() {
+    if (!isAdmin() || !v2Lojas) return;
+    const msg = $('#v2-msg');
+    try { await v2Dados(); } catch (e) { msg.hidden = false; msg.textContent = errMsg(e); return; }
+    msg.hidden = true;
+    document.querySelectorAll('.v2-tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.c === V2.cat)));
+    const B = v2Base(); v2Opcoes(B); const L = v2Filtrar(B); const T = new Date(); const meses = v2Meses(B, T);
+    const box = $('#v2-corpo'); box.replaceChildren(); box.style.cssText = 'display:flex;flex-direction:column;gap:16px'; V2.textos = [];
+    $('#v2-upd').textContent = 'Atualizado ' + T.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }).slice(0, 17);
+    if (V2.cat === 'g') v2Geral(L, B, T, meses); else v2Categoria(V2.cat, L, B, T, meses);
+  }
+  // histórico da loja
+  async function v2Historico(l) {
+    const B = v2Base(); const x = B.ev.get(l.id) || { dec: [], pend: [] }; const T = new Date(); const st = v2St(x, T); l._st = st;
+    const d = el('dialog', 'v2-h'); const corpo = E('div', 'padding:20px 22px;display:flex;flex-direction:column;gap:14px');
+    const fechar = el('button', 'btn', 'Fechar · 关闭'); fechar.type = 'button'; fechar.addEventListener('click', () => { d.close(); d.remove(); }); d.addEventListener('close', () => d.remove());
+    const sitCor = { o: ['#f3faf6', '#1f7a4b'], a: ['#fffaf0', '#9a6b00'], p: ['#fdf3f3', '#b33030'] }[st.s];
+    corpo.append(E('div', 'display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start',
+      E('div', 'display:flex;flex-direction:column;gap:4px', E('span', 'font-size:.78rem;color:var(--muted)', l.canal + ' · ' + V2_CATN[l.cat].split(' · ')[0]), E('b', 'font-size:1.3rem', l.codigo + ' · ' + titulo(l.loja)), E('span', 'font-size:.85rem', [titulo(l.cidade), l.uf, l.regiao ? 'região ' + l.regiao : ''].filter(Boolean).join(' · ')), E('div', '', v2PromPill(l))),
+      E('div', 'background:' + sitCor[0] + ';border-left:5px solid ' + sitCor[1] + ';border-radius:10px;padding:10px 14px;min-width:240px;display:flex;flex-direction:column;gap:4px', E('span', 'font-size:.75rem;color:var(--muted)', 'Situação agora'), v2Pill(st.s, v2SitTxt[st.s]), E('b', 'font-size:.9rem', v2Falta(l, T)))));
+    const ds = x.dec; const ap = ds.filter((v) => v.st === 'P');
+    const corr = ap.filter((v) => { const i = ds.indexOf(v); const f = ds.slice(i + 1).find((w) => w.st === 'A'); return f && f.d - v.d <= V2_AP * DIA_MS; }).length;
+    let dias90 = 0; for (let i = 0; i < 90; i++) { const s0 = v2St(x, new Date(T.getTime() - i * DIA_MS)).s; if (s0 !== 'p') dias90++; }
+    const mot = {}; ap.forEach((v) => v.mot.forEach((m) => { mot[m] = (mot[m] || 0) + 1; })); const top = Object.entries(mot).sort((a, b) => b[1] - a[1])[0];
+    const k = C('div', 'v2-k'); [[String(ds.length), 'avaliações registradas'], [Math.round(dias90 * 100 / 90) + '%', 'dos dias em dia (90 dias)'], [String(ap.length), 'apontamentos (' + corr + ' corrigidos no prazo)'], [top ? top[0] : '—', 'apontamento que mais se repete']].forEach(([v, t2]) => k.appendChild(E('div', '', E('b', 'font-size:1.1rem', v), E('span', '', t2))));
+    corpo.appendChild(k);
+    const tl = E('div', 'display:flex;flex-direction:column', E('b', 'margin-bottom:10px', 'Linha do tempo das avaliações · 审核记录'));
+    const itens = ds.map((v) => ({ d: v.d, v })).concat(x.pend.map((p) => ({ d: p.d, p }))).sort((a, b) => b.d - a.d);
+    if (!itens.length) tl.appendChild(E('span', 'font-size:.85rem;color:var(--muted)', 'Nenhum envio desta loja nos formulários.'));
+    itens.forEach((it) => {
+      const v = it.v; const cor = !v ? '#9aa39e' : v.st === 'A' ? '#2e9a5e' : v.st === 'P' ? '#e0a100' : '#d64545';
+      const pl = !v ? v2Pill('n', 'Aguardando aprovação') : v.st === 'A' ? v2Pill('o', 'Aprovada') : v.st === 'P' ? v2Pill('a', 'Aprovada com apontamento') : v2Pill('p', 'Reprovada');
+      const det = !v ? 'Foto enviada em ' + fdia(it.p.d) + '.' : v.st === 'A' ? 'Válida até ' + fdia(new Date(v.d.getTime() + (V2_VAL - 1) * DIA_MS)) + '.' : v.st === 'P' ? v.mot.join('; ') + ' · prazo até ' + fdia(new Date(v.d.getTime() + (V2_AP - 1) * DIA_MS)) + '.' : v.mot.join('; ') + '.';
+      const fotos = E('div', 'display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;max-width:520px'); const bf = el('button', 'btn', '📷 Ver fotos · 看照片'); bf.type = 'button';
+      bf.addEventListener('click', async () => { bf.disabled = true; bf.textContent = 'Carregando…';
+        try { const r = await api('/rest/v1/envios?select=fotos&key=eq.' + encodeURIComponent(v ? v.key : it.p.key)); const fs = (r && r[0] && r[0].fotos) || [];
+          bf.remove(); if (!fs.length) fotos.appendChild(E('span', 'font-size:.8rem;color:var(--muted)', 'Sem fotos neste envio.'));
+          fs.forEach((ft) => { const bx = E('div', 'aspect-ratio:3/4;background:#e9eeeb;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--muted);cursor:zoom-in', ft.label || 'Foto');
+            if (ft.path) loadPhoto(ft).then((u) => { bx.replaceChildren(); const im = el('img'); im.src = u; im.alt = ft.label || 'Foto'; im.style.cssText = 'width:100%;height:100%;object-fit:cover'; bx.appendChild(im); bx.addEventListener('click', () => lightbox(u)); }).catch(() => { bx.textContent = 'Indisponível'; });
+            fotos.appendChild(bx); }); }
+        catch (e) { bf.disabled = false; bf.textContent = 'Não consegui carregar · tentar de novo'; } });
+      fotos.appendChild(bf);
+      tl.appendChild(C('div', 'v2-tl', E('span', 'font-size:.82rem;color:var(--muted);padding-top:2px', fdia(it.d)), E('div', 'display:flex;flex-direction:column;align-items:center', E('span', 'width:12px;height:12px;border-radius:50%;margin-top:4px;background:' + cor), E('span', 'flex:1;width:2px;background:#e3e8e5')),
+        E('div', 'display:flex;flex-direction:column;gap:6px;padding-bottom:16px', E('div', 'display:flex;gap:8px;align-items:center;flex-wrap:wrap', pl), E('span', 'font-size:.85rem', det), v && v.obs && !/^Validada antes no painel/i.test(v.obs) ? E('span', 'font-size:.8rem;color:var(--muted)', 'Observação: ' + v.obs) : null, fotos)));
+    });
+    corpo.appendChild(tl); corpo.appendChild(E('div', 'display:flex;justify-content:flex-end', fechar));
+    d.appendChild(corpo); document.body.appendChild(d); d.showModal();
+  }
   window.VMFOTOS = {
     buscar(loja) {
       if (!fotosAprov) return null;
@@ -2146,7 +2487,12 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   }
   [['aberto', 'Abertos · 待处理'], ['confirmado', 'Confirmados · 确认'], ['justificado', 'Justificados · 合理'], ['todos', 'Todos · 全部']].forEach(([v, l]) => {
     const b = el('button', 'chip', l); b.type = 'button'; b.dataset.s = v; b.addEventListener('click', () => { sStatus = v; renderSusp(); }); $('#s-st').appendChild(b); });
-  ['f-canal', 's-canal', 'n-canal', 'c-canal', 'r-canal', 'i-canal'].forEach((id) => multiCanal(document.getElementById(id)));
+  ['f-canal', 's-canal', 'n-canal', 'c-canal', 'r-canal', 'i-canal', 'v2-canal'].forEach((id) => multiCanal(document.getElementById(id)));
+  document.querySelectorAll('.v2-tabs button').forEach((b) => b.addEventListener('click', () => { V2.cat = b.dataset.c; V2.lista = null; V2.filtroS = ''; v2Render(); }));
+  ['v2-uf', 'v2-canal', 'v2-prom'].forEach((id) => $('#' + id).addEventListener('change', () => v2Render()));
+  $('#v2-old').addEventListener('click', () => { $('#v2').hidden = true; $('#v2-antigo').hidden = false; $('#v2-volta').hidden = false; });
+  $('#v2-novo').addEventListener('click', () => { $('#v2').hidden = false; $('#v2-antigo').hidden = true; });
+  $('#v2-copy').addEventListener('click', () => { if (V2.textos.length) copiarTxt($('#v2-copy'), V2.textos.join('\n\n')); });
   ['#s-tipo', '#s-canal'].forEach((x) => $(x).addEventListener('change', renderSusp));
   $('#s-q').addEventListener('input', renderSusp);
   $('#s-copiar').addEventListener('click', () => {
@@ -2159,7 +2505,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   // ---------- abas ----------
   function showTab(t) {
     if (isRegional() || PUB) t = 'resumo'; else if (!isAdmin() && t !== 'resumo') t = 'painel';
-    ['painel', 'resumo', 'rev', 'susp', 'novas', 'cob', 'inst', 'users'].forEach((x) => { $('#tab-' + x).setAttribute('aria-selected', String(x === t)); $('#pane-' + x).hidden = x !== t; });
+    ['painel', 'resumo', 'rev', 'susp', 'novas', 'cob', 'inst', 'users'].forEach((x) => { $('#tab-' + x).setAttribute('aria-selected', String(x === t)); $('#pane-' + x).hidden = x !== t; }); if (t === 'painel' && isAdmin() && v2Lojas) { V2.env = null; v2Render(); }
     try { localStorage.setItem('vm-tab', t); } catch (e) {}
   }
   ['painel', 'resumo', 'rev', 'susp', 'novas', 'cob', 'inst', 'users'].forEach((x) => $('#tab-' + x).addEventListener('click', () => { showTab(x); if (x === 'inst') loadInst(); if (x === 'resumo') loadResumo(); if (x === 'users') { loadUsers(); loadResp(); } if (x === 'susp') renderSusp(); if (x === 'novas') renderNovas(); if (x === 'cob') loadCob(); }));
