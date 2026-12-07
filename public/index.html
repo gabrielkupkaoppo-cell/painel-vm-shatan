@@ -907,11 +907,8 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     tile('v7', t.v7.length, 'fotos OK vencem nos próximos 7 dias', '#fff7e3', '#7a5600');
     tile('venc', (t.why.vencida || 0) + (t.why.apvenc || 0), 'vencidas (foto ou apontamento)', '#fdf3f3', '#b33030');
     tile('aguard', t.aguard, 'lojas com foto esperando aprovação', '#f7f9f8', '#1b1f1d');
-    const CORW = { vencida: '#b33030', apvenc: '#e07b39', aguard: '#3b6fd1', reprov: '#7a2a2a', nunca: '#9aa39e' };
-    const ks = Object.keys(V2_WHY); const leg = C('div', 'v2-dleg');
-    ks.forEach((k) => { const v = t.why[k] || 0; leg.appendChild(E('span', '', E('i', 'background:' + CORW[k]), V2_WHY[k] + ' · ', E('b', '', String(v)), t.p ? ' (' + Math.round(v * 100 / t.p) + '%)' : '')); });
-    const motivos = C('div', 'v2c', E('b', '', 'Por que estão pendentes · 待处理原因'), E('div', 'display:flex;flex-wrap:wrap;gap:18px;align-items:center',
-      v2Rosca(ks.map((k) => [t.why[k] || 0, CORW[k], V2_WHY[k]]), 150, String(t.p), 'pendentes'), leg));
+    const motivos = C('div', 'v2c', E('b', '', 'Por que estão pendentes · 待处理原因'));
+    const tot = Math.max(1, t.p); Object.keys(V2_WHY).forEach((k) => { const v = t.why[k] || 0; motivos.appendChild(C('div', 'v2-hb', E('span', '', V2_WHY[k]), C('div', 't', E('i', 'width:' + Math.round(v * 100 / tot) + '%;background:#d64545')), E('b', '', String(v)))); });
     return C('div', 'v2row', C('div', 'v2c', E('b', '', 'Para hoje · 今日 '), E('span', 'font-size:.78rem;color:var(--muted)', 'Clique para ver a lista pronta para copiar'), tiles), motivos);
   }
   function v2Qualidade(q) {
@@ -993,8 +990,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       const bar = C('div', 'v2-bar'); [['#2e9a5e', tc.po], ['#e0a100', tc.pa], ['#d64545', tc.pp]].forEach(([cc, v]) => { if (v) bar.appendChild(E('i', 'width:' + v + '%;background:' + cc)); });
       const abrir = el('button', 'btn', 'Abrir painel →'); abrir.type = 'button'; abrir.addEventListener('click', () => { V2.cat = c; V2.lista = null; v2Render(); });
       return C('div', 'v2c', E('div', 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap', E('b', 'font-size:1.05rem', V2_CATN[c]), abrir), E('span', 'font-size:.78rem;color:var(--muted)', tc.n + ' lojas'),
-        E('div', 'display:flex;flex-wrap:wrap;gap:14px;align-items:center', v2Rosca([[tc.o, '#2e9a5e', 'OK'], [tc.a, '#e0a100', 'Com apontamento'], [tc.p, '#d64545', 'Pendente']], 120, tc.po + '%', 'OK'),
-          E('div', 'flex:1 1 220px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px', k(tc.po, 'OK · ' + tc.o, ['#f3faf6', '#1f7a4b']), k(tc.pa, 'Apontamento · ' + tc.a, ['#fffaf0', '#9a6b00']), k(tc.pp, 'Pendente · ' + tc.p, ['#fdf3f3', '#b33030']))),
+        E('div', 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px', k(tc.po, 'OK · ' + tc.o, ['#f3faf6', '#1f7a4b']), k(tc.pa, 'Apontamento · ' + tc.a, ['#fffaf0', '#9a6b00']), k(tc.pp, 'Pendente · ' + tc.p, ['#fdf3f3', '#b33030'])), bar,
         E('div', 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:.78rem', E('div', '', E('b', 'display:block;font-size:1.1rem', tc.emdia + '%'), 'em dia agora'), E('div', '', E('b', 'display:block;font-size:1.1rem', tc.pmes + '%'), 'aprovadas no mês'), E('div', '', E('b', 'display:block;font-size:1.1rem', q.prim), 'sem apontamento (90 dias)')),
         E('span', 'font-size:.78rem;color:var(--muted)', 'Apontamento mais comum: ', E('b', 'color:var(--text,#1b1f1d)', q.top[0] ? q.top[0][0] + ' (' + q.top[0][1] + '%)' : '—'))); });
     box.appendChild(C('div', 'v2row', ...cats));
