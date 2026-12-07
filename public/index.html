@@ -1234,6 +1234,8 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   // Os aprovados continuam valendo. Para desfazer, é só apagar esta data.
   const RESET_FILA = new Date('2026-12-07T17:45:00-03:00');
   const antesDoReset = (d) => !!d && d < RESET_FILA;
+  // na aba Aprovações, os aprovados antes do reset também saem da contagem e da lista (continuam valendo no Painel, Resumo e Instalações)
+  const naFila = (r) => !(antesDoReset(r.data) && stOf(r) === 'ap');
   const stOf = (r) => { const x = reviews.get(r.key); return !x ? 'aw' : (x.status === 'Aprovado' ? 'ap' : x.status === 'Reprovado' ? 'rp' : x.status === 'Substituído' ? 'sb' : x.status === 'Descartado' ? 'ds' : 'aw'); };
   const stTxt = { aw: 'Aguardando', ap: 'Aprovado', rp: 'Reprovado', sb: 'Substituído', ds: 'Descartado' };
 
@@ -2148,14 +2150,14 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   }
   function filtered() {
     const fm = $('#f-form').value, c = canaisDe('f-canal'), u = $('#f-uf').value, q = $('#f-q').value.trim().toLowerCase();
-    return rows.filter((r) => (fStatus === 'all' || (fStatus === 'dup' ? temRep(r) : stOf(r) === fStatus)) && (!fm || r.form === fm) && okCanal(c, r.canal) && (!u || r.uf === u) &&
+    return rows.filter((r) => naFila(r) && (fStatus === 'all' || (fStatus === 'dup' ? temRep(r) : stOf(r) === fStatus)) && (!fm || r.form === fm) && okCanal(c, r.canal) && (!u || r.uf === u) &&
       (!q || [r.lojaRaw, r.nome, r.canal, r.uf].join(' ').toLowerCase().includes(q))).filter(((set) => (r) => !set || set.has(r))(soUltimo() ? new Set(colapsar(rows)) : null));
   }
   const fmtD = (d) => d ? d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
   function render() {
     if (!bulkArmed) bulkLabel();
     const n = { aw: 0, ap: 0, rp: 0 };
-    const base = soUltimo() ? colapsar(rows) : rows;
+    const base = (soUltimo() ? colapsar(rows) : rows).filter(naFila);
     base.forEach((r) => { const s = stOf(r); if (s in n) n[s]++; });
     { const tn = $('#tab-n'); tn.hidden = !n.aw; tn.textContent = n.aw; }
     $('#c-aw').textContent = n.aw; $('#c-ap').textContent = n.ap; $('#c-rp').textContent = n.rp;
