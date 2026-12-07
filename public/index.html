@@ -93,6 +93,9 @@ input[type=search]{min-width:min(100%,14rem)}
 .v2-mes .col>small{position:absolute;bottom:-24px;font-size:.75rem;font-weight:600}
 .v2-mes .parc i{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.4) 0 6px,transparent 6px 12px)}
 .v2-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:.78rem}.v2-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.v2-donut{position:relative;border-radius:50%;flex:0 0 auto}.v2-donut>div{position:absolute;inset:22%;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.v2-donut b{line-height:1}.v2-donut span{font-size:.7rem;color:var(--muted)}
+.v2-dleg{display:flex;flex-direction:column;gap:6px;font-size:.85rem}.v2-dleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
 .v2-col{position:relative;height:210px;margin:28px 0 46px 40px}
 .v2-col .g{position:absolute;left:0;right:0;border-top:1px solid #e3e8e5}.v2-col .g span{position:absolute;left:-40px;top:-8px;width:34px;text-align:right;font-size:.7rem;color:var(--muted)}
 .v2-col .meta{border-top:2px dashed #1b1f1d}.v2-col .meta em{position:absolute;right:0;top:-18px;font-size:.7rem;font-weight:700;font-style:normal;background:#fff;padding:0 4px}
@@ -880,8 +883,10 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   // ---------- desenho ----------
   function v2Tres(t) {
     const box = (k, tit, v, pc, sub) => C('div', 'v2-s ' + k, E('span', 'font-size:.85rem;font-weight:600;color:#3b423e;display:block', tit), E('div', '', E('b', '', String(v)), C('span', 'pc', pc + '%')), E('small', '', sub));
-    const bar = C('div', 'v2-bar'); [['#2e9a5e', t.po], ['#e0a100', t.pa], ['#d64545', t.pp]].forEach(([c, v]) => { if (v) bar.appendChild(E('i', 'width:' + v + '%;background:' + c)); });
-    return C('div', 'v2c', E('div', 'display:flex;flex-wrap:wrap;gap:12px', box('o', 'Lojas OK · 合格', t.o, t.po, 'aprovadas sem apontamento, dentro dos 30 dias'), box('a', 'Com apontamento · 有问题', t.a, t.pa, 'aprovadas com ressalva, dentro dos 7 dias para corrigir'), box('p', 'Pendentes · 待处理', t.p, t.pp, 'precisam mandar foto nova ou regularizar')), bar, E('span', 'font-size:.78rem;color:var(--muted)', t.n + ' lojas nesta seleção'));
+    const ros = v2Rosca([[t.o, '#2e9a5e', 'OK'], [t.a, '#e0a100', 'Com apontamento'], [t.p, '#d64545', 'Pendente']], 170, t.po + '%', 'lojas OK');
+    return C('div', 'v2c', E('div', 'display:flex;flex-wrap:wrap;gap:18px;align-items:center',
+      E('div', 'display:flex;flex-direction:column;align-items:center;gap:6px', ros, E('span', 'font-size:.75rem;color:var(--muted)', t.n + ' lojas nesta seleção')),
+      E('div', 'flex:1 1 520px;display:flex;flex-wrap:wrap;gap:12px', box('o', 'Lojas OK · 合格', t.o, t.po, 'aprovadas sem apontamento, dentro dos 30 dias'), box('a', 'Com apontamento · 有问题', t.a, t.pa, 'aprovadas com ressalva, dentro dos 7 dias para corrigir'), box('p', 'Pendentes · 待处理', t.p, t.pp, 'precisam mandar foto nova ou regularizar'))));
   }
   function v2Termo(t, ant) {
     const a = C('div', 'v2c', E('span', 'font-size:.75rem;font-weight:700;color:var(--accent);letter-spacing:.05em;text-transform:uppercase', 'Em dia agora · 当前有效'),
@@ -902,8 +907,11 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     tile('v7', t.v7.length, 'fotos OK vencem nos próximos 7 dias', '#fff7e3', '#7a5600');
     tile('venc', (t.why.vencida || 0) + (t.why.apvenc || 0), 'vencidas (foto ou apontamento)', '#fdf3f3', '#b33030');
     tile('aguard', t.aguard, 'lojas com foto esperando aprovação', '#f7f9f8', '#1b1f1d');
-    const motivos = C('div', 'v2c', E('b', '', 'Por que estão pendentes · 待处理原因'));
-    const tot = Math.max(1, t.p); Object.keys(V2_WHY).forEach((k) => { const v = t.why[k] || 0; motivos.appendChild(C('div', 'v2-hb', E('span', '', V2_WHY[k]), C('div', 't', E('i', 'width:' + Math.round(v * 100 / tot) + '%;background:#d64545')), E('b', '', String(v)))); });
+    const CORW = { vencida: '#b33030', apvenc: '#e07b39', aguard: '#3b6fd1', reprov: '#7a2a2a', nunca: '#9aa39e' };
+    const ks = Object.keys(V2_WHY); const leg = C('div', 'v2-dleg');
+    ks.forEach((k) => { const v = t.why[k] || 0; leg.appendChild(E('span', '', E('i', 'background:' + CORW[k]), V2_WHY[k] + ' · ', E('b', '', String(v)), t.p ? ' (' + Math.round(v * 100 / t.p) + '%)' : '')); });
+    const motivos = C('div', 'v2c', E('b', '', 'Por que estão pendentes · 待处理原因'), E('div', 'display:flex;flex-wrap:wrap;gap:18px;align-items:center',
+      v2Rosca(ks.map((k) => [t.why[k] || 0, CORW[k], V2_WHY[k]]), 150, String(t.p), 'pendentes'), leg));
     return C('div', 'v2row', C('div', 'v2c', E('b', '', 'Para hoje · 今日 '), E('span', 'font-size:.78rem;color:var(--muted)', 'Clique para ver a lista pronta para copiar'), tiles), motivos);
   }
   function v2Qualidade(q) {
@@ -928,6 +936,14 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     const por = {}; L.forEach((l) => { (por[l.regiao || '—'] = por[l.regiao || '—'] || []).push(l); });
     const itens = Object.keys(por).sort().map((r) => { const t = v2Stats(por[r], B, T); return { nome: r, sub: t.n + ' lojas', o: t.po, a: t.pa, p: Math.max(0, 100 - t.po - t.pa) }; });
     return C('div', 'v2c', E('div', 'display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px', E('div', '', E('b', '', 'Por região · 按区域'), E('div', 'font-size:.78rem;color:var(--muted)', 'número em cima = % de lojas OK (parte verde)')), v2Legenda()), v2Colunas(itens, { meta: 90 }));
+  }
+  // rosca: partes [[valor, cor, rótulo]]; no meio, o texto pedido
+  function v2Rosca(partes, tam, meio, sub) {
+    const tot = partes.reduce((a, p) => a + p[0], 0) || 1; let acc = 0;
+    const grad = partes.filter((p) => p[0] > 0).map(([v, cor]) => { const a0 = acc; acc += v * 100 / tot; return cor + ' ' + a0.toFixed(2) + '% ' + acc.toFixed(2) + '%'; }).join(',');
+    const d = C('div', 'v2-donut'); d.style.cssText = 'width:' + tam + 'px;height:' + tam + 'px;background:' + (grad ? 'conic-gradient(' + grad + ')' : '#eef1ef');
+    d.setAttribute('role', 'img'); d.setAttribute('aria-label', partes.map((p) => p[2] + ' ' + p[0]).join(', '));
+    d.appendChild(E('div', '', E('b', 'font-size:' + Math.round(tam / 5.5) + 'px', meio), sub ? E('span', '', sub) : null)); return d;
   }
   // colunas empilhadas: OK (verde, embaixo) + apontamento (amarelo) + pendente (vermelho); número em cima = % OK
   function v2Colunas(itens, opt) {
@@ -977,7 +993,8 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       const bar = C('div', 'v2-bar'); [['#2e9a5e', tc.po], ['#e0a100', tc.pa], ['#d64545', tc.pp]].forEach(([cc, v]) => { if (v) bar.appendChild(E('i', 'width:' + v + '%;background:' + cc)); });
       const abrir = el('button', 'btn', 'Abrir painel →'); abrir.type = 'button'; abrir.addEventListener('click', () => { V2.cat = c; V2.lista = null; v2Render(); });
       return C('div', 'v2c', E('div', 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap', E('b', 'font-size:1.05rem', V2_CATN[c]), abrir), E('span', 'font-size:.78rem;color:var(--muted)', tc.n + ' lojas'),
-        E('div', 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px', k(tc.po, 'OK · ' + tc.o, ['#f3faf6', '#1f7a4b']), k(tc.pa, 'Apontamento · ' + tc.a, ['#fffaf0', '#9a6b00']), k(tc.pp, 'Pendente · ' + tc.p, ['#fdf3f3', '#b33030'])), bar,
+        E('div', 'display:flex;flex-wrap:wrap;gap:14px;align-items:center', v2Rosca([[tc.o, '#2e9a5e', 'OK'], [tc.a, '#e0a100', 'Com apontamento'], [tc.p, '#d64545', 'Pendente']], 120, tc.po + '%', 'OK'),
+          E('div', 'flex:1 1 220px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px', k(tc.po, 'OK · ' + tc.o, ['#f3faf6', '#1f7a4b']), k(tc.pa, 'Apontamento · ' + tc.a, ['#fffaf0', '#9a6b00']), k(tc.pp, 'Pendente · ' + tc.p, ['#fdf3f3', '#b33030']))),
         E('div', 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:.78rem', E('div', '', E('b', 'display:block;font-size:1.1rem', tc.emdia + '%'), 'em dia agora'), E('div', '', E('b', 'display:block;font-size:1.1rem', tc.pmes + '%'), 'aprovadas no mês'), E('div', '', E('b', 'display:block;font-size:1.1rem', q.prim), 'sem apontamento (90 dias)')),
         E('span', 'font-size:.78rem;color:var(--muted)', 'Apontamento mais comum: ', E('b', 'color:var(--text,#1b1f1d)', q.top[0] ? q.top[0][0] + ' (' + q.top[0][1] + '%)' : '—'))); });
     box.appendChild(C('div', 'v2row', ...cats));
