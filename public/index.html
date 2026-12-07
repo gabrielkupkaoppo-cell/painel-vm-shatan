@@ -96,6 +96,22 @@ input[type=search]{min-width:min(100%,14rem)}
 .v2-donut{position:relative;border-radius:50%;flex:0 0 auto}.v2-donut>div{position:absolute;inset:22%;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .v2-donut b{line-height:1}.v2-donut span{font-size:.7rem;color:var(--muted)}
 .v2-dleg{display:flex;flex-direction:column;gap:6px;font-size:.85rem}.v2-dleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.v2-hz{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.v2-hz .r{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) 52px;gap:12px;align-items:center}
+.v2-hz .r.m{grid-template-columns:minmax(90px,150px) minmax(0,1fr)}
+.v2-hz .tr{position:relative;display:flex;height:24px;border-radius:7px;overflow:hidden;background:#eef1ef}
+.v2-hz .tr i{display:flex;align-items:center;justify-content:center;height:100%;font-size:.7rem;font-weight:700;color:#fff;font-style:normal;white-space:nowrap}
+.v2-hz .tr em{position:absolute;top:-2px;bottom:-2px;border-left:2px dashed #1b1f1d}
+.v2-hz .tr.parc i{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 6px,transparent 6px 12px)}
+.rs-kpis{display:flex;flex-wrap:wrap;gap:12px}
+.rs-k{flex:1 1 170px;background:var(--panel,#fff);border:1px solid var(--line);border-radius:14px;padding:12px 16px;border-top:4px solid}
+.rs-k b{display:block;font-size:1.8rem;line-height:1.15}.rs-k span{font-size:.78rem;color:var(--muted)}.rs-k small{display:block;font-size:.75rem}
+.rs-k .pg{height:6px;border-radius:999px;background:#eef1ef;margin-top:8px}.rs-k .pg i{display:block;height:100%;border-radius:999px}
+.rs-cats{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px}
+.rs-cat{flex:1 1 420px;min-width:0;background:var(--panel,#fff);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.rs-bar{display:flex;border-radius:8px;overflow:hidden;background:#eef1ef}.rs-bar i{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.75rem;font-style:normal}
+.rs-can{display:grid;grid-template-columns:minmax(90px,130px) minmax(0,1fr) 48px;gap:12px;align-items:center}
+.rs-tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.72rem;white-space:nowrap}
 .v2-col{position:relative;height:210px;margin:28px 0 46px 40px}
 .v2-col .g{position:absolute;left:0;right:0;border-top:1px solid #e3e8e5}.v2-col .g span{position:absolute;left:-40px;top:-8px;width:34px;text-align:right;font-size:.7rem;color:var(--muted)}
 .v2-col .meta{border-top:2px dashed #1b1f1d}.v2-col .meta em{position:absolute;right:0;top:-18px;font-size:.7rem;font-weight:700;font-style:normal;background:#fff;padding:0 4px}
@@ -788,15 +804,15 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     try { await V2.carregando; } finally { V2.carregando = null; }
   }
   // lojas + linha do tempo de decisões de cada uma
-  function v2Base() {
-    const lojas = (v2Lojas || []).map((l) => Object.assign({}, l, { cat: v2Cat(l) })).filter((l) => l.cat);
+  function v2Base(src, envL, revL) {
+    const lojas = (src || v2Lojas || []).map((l) => Object.assign({}, l, { cat: v2Cat(l) })).filter((l) => l.cat);
     const idx = new Map();
     lojas.forEach((l) => { const k1 = l.canal + '|' + normCod(l.codigo), k2 = l.canal + '|#' + digCod(l.codigo);
       if (!idx.has(k1)) idx.set(k1, l); if (!idx.has(k2)) idx.set(k2, l); else if (idx.get(k2) !== l) idx.set(k2, false); });
     const achar = (canal, raw) => { const c = canalNorm(canal); return idx.get(c + '|' + normCod(raw)) || idx.get(c + '|#' + digCod(raw)) || null; };
-    const revBy = new Map((V2.rev || []).map((r) => [r.key, r]));
+    const revBy = new Map((revL || V2.rev || []).map((r) => [r.key, r]));
     const ev = new Map();
-    (V2.env || []).forEach((e) => {
+    (envL || V2.env || []).forEach((e) => {
       const r = revBy.get(e.key);
       if (r && (r.status === 'Descartado' || r.status === 'Substituído')) return;
       const l = achar(r && r.canal_corrigido ? r.canal_corrigido : e.canal, r && r.loja_corrigida ? r.loja_corrigida : e.loja_raw); if (!l) return;
@@ -808,7 +824,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       x.dec.push({ d: new Date(r.revisado_em || e.data), env: de, key: e.key, st: r.status === 'Reprovado' ? 'R' : mot.length ? 'P' : 'A', mot, obs: String(r.obs || '').trim() });
     });
     ev.forEach((x) => x.dec.sort((a, b) => a.d - b.d));
-    return { lojas, ev };
+    return { lojas, ev, achar };
   }
   function v2St(x, T) {
     const ds = x ? x.dec.filter((v) => v.d <= T) : []; const u = ds[ds.length - 1] || null;
@@ -942,27 +958,31 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     d.setAttribute('role', 'img'); d.setAttribute('aria-label', partes.map((p) => p[2] + ' ' + p[0]).join(', '));
     d.appendChild(E('div', '', E('b', 'font-size:' + Math.round(tam / 5.5) + 'px', meio), sub ? E('span', '', sub) : null)); return d;
   }
-  // colunas empilhadas: OK (verde, embaixo) + apontamento (amarelo) + pendente (vermelho); número em cima = % OK
+  // barras deitadas empilhadas: OK (verde) + apontamento (amarelo) + pendente (vermelho); à direita, % OK; linha tracejada = meta
   function v2Colunas(itens, opt) {
     opt = opt || {};
-    const g = C('div', 'v2-col'); [0, 25, 50, 75, 100].forEach((v) => { const d = C('div', 'g'); d.style.bottom = v + '%'; d.appendChild(E('span', '', v + '%')); g.appendChild(d); });
-    if (opt.meta) { const mt = C('div', 'g meta'); mt.style.bottom = opt.meta + '%'; mt.appendChild(E('em', '', 'meta ' + opt.meta + '%')); g.appendChild(mt); }
-    const cols = C('div', 'cols');
-    itens.forEach((it) => { const c = C('div', 'c'); const st = C('div', 'st' + (it.parcial ? ' parc' : ''));
-      [['#2e9a5e', it.o], ['#e0a100', it.a], ['#d64545', it.p]].forEach(([cor, v]) => { if (v > 0) st.appendChild(E('i', 'height:' + v + '%;background:' + cor)); });
-      st.title = it.nome + ': OK ' + it.o + '% · apontamento ' + it.a + '% · pendente ' + it.p + '%';
-      const v = C('span', 'v', (it.rot != null ? it.rot : it.o + '%')); v.style.bottom = 'calc(100% + 4px)';
-      c.append(st, v, C('div', 'n', it.nome, it.sub ? E('small', '', it.sub) : null)); cols.appendChild(c); });
-    g.appendChild(cols); return g;
+    const box = C('div', 'v2-hz');
+    itens.forEach((it) => {
+      const bar = C('div', 'tr' + (it.parcial ? ' parc' : '')); bar.title = it.nome + ': OK ' + it.o + '% · apontamento ' + it.a + '% · pendente ' + it.p + '%';
+      [['#2e9a5e', it.o], ['#e0a100', it.a], ['#d64545', it.p]].forEach(([cor, v]) => { if (v > 0) bar.appendChild(E('i', 'width:' + v + '%;background:' + cor, v >= 9 ? v + '%' : '')); });
+      if (opt.meta) bar.appendChild(E('em', 'left:' + opt.meta + '%'));
+      box.appendChild(C('div', 'r', E('div', 'min-width:0', E('b', 'display:block;font-size:.85rem', it.nome), it.sub ? E('small', 'color:var(--muted);font-size:.72rem', it.sub) : null), bar, E('b', 'text-align:right;color:#1f7a4b', it.rot != null ? it.rot : it.o + '%')));
+    });
+    if (opt.meta) box.appendChild(E('div', 'font-size:.72rem;color:var(--muted);text-align:right', '┆ linha tracejada = meta ' + opt.meta + '%'));
+    return box;
   }
   const v2Legenda = () => C('div', 'v2-leg', E('span', '', E('i', 'background:#2e9a5e'), 'OK'), E('span', '', E('i', 'background:#e0a100'), 'Com apontamento'), E('span', '', E('i', 'background:#d64545'), 'Pendente'));
-  function v2MesBarras(meses, series) {   // series: [{nome, cor, val:[%...]}]
-    const g = C('div', 'v2-mes'); [0, 25, 50, 75, 100].forEach((v) => { const d = C('div', 'g'); d.style.bottom = v + '%'; d.appendChild(E('span', '', v + '%')); g.appendChild(d); });
-    const mt = C('div', 'g meta'); mt.style.bottom = '90%'; mt.appendChild(E('em', '', 'meta 90%')); g.appendChild(mt);
-    const cols = C('div', 'cols'); meses.forEach((m, i) => { const col = C('div', 'col' + (m.parcial ? ' parc' : '')); const bs = C('div', 'bs');
-      series.forEach((s) => { const v = s.val[i]; bs.appendChild(C('div', 'b', E('span', 'color:' + s.cor, v + '%'), E('i', 'height:' + v + '%;background:' + s.cor))); });
-      col.append(bs, E('small', '', m.nome + (m.parcial ? ' (parcial)' : ''))); cols.appendChild(col); });
-    g.appendChild(cols); return g;
+  function v2MesBarras(meses, series) {   // barras deitadas agrupadas por mês · series: [{cor, val:[%...]}]
+    const box = C('div', 'v2-hz');
+    meses.forEach((m, i) => {
+      const grp = E('div', 'display:flex;flex-direction:column;gap:4px');
+      series.forEach((sr) => { const v = sr.val[i]; const tr = C('div', 'tr' + (m.parcial ? ' parc' : '')); tr.style.height = '16px';
+        tr.appendChild(E('i', 'width:' + v + '%;background:' + sr.cor)); tr.appendChild(E('em', 'left:90%'));
+        grp.appendChild(E('div', 'display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center', tr, E('b', 'font-size:.8rem;text-align:right;color:' + sr.cor, v + '%'))); });
+      box.appendChild(C('div', 'r m', E('b', 'font-size:.85rem', m.nome + (m.parcial ? ' (parcial)' : '')), grp));
+    });
+    box.appendChild(E('div', 'font-size:.72rem;color:var(--muted);text-align:right', '┆ linha tracejada = meta 90%'));
+    return box;
   }
   function v2Mes(L, B, meses) {
     const itens = meses.map((m) => { const t = v2Stats(L, B, m.T); return { nome: m.nome, sub: m.parcial ? 'parcial' : '', parcial: m.parcial, o: t.po, a: t.pa, p: Math.max(0, 100 - t.po - t.pa) }; });
@@ -1536,6 +1556,20 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   const apsR = (l) => String(l.apontamento || '').split('; ').filter((t) => AP_TIPOS_R.includes(t));
   const numDe = (raw) => { const m = String(raw || '').match(/\d+/g); return m ? m[m.length - 1].replace(/^0+/, '') : ''; };
   const digL = (c) => ((String(c || '').match(/\d+/g) || []).pop() || '').replace(/^0+/, '');
+  // decisões (envio + aprovação) de todas as lojas, sem nomes: base da regra dos 30 dias no Resumo
+  let decisoes = null;
+  async function carregarDecisoes() {
+    if (PUB) { decisoes = []; return; }
+    try { decisoes = (await api('/rest/v1/rpc/decisoes_lojas', { method: 'POST', body: {} })) || []; } catch (e) { decisoes = []; }
+  }
+  function resumoEnvRev() {
+    if (decisoes && decisoes.length) return { env: decisoes, rev: decisoes.filter((d) => d.status) };
+    // sem a função no banco (ou link público): usa os dados do próprio Resumo, com a data do envio no lugar da data da aprovação
+    let i = 0; const env = [], rev = [];
+    const add = (e, st) => { const key = e.key || ('r' + (i++)); env.push({ key, data: e.data, canal: e.canal, loja_raw: e.loja_raw }); if (st) rev.push({ key, status: st, motivos: e.motivos || '', obs: e.obs || '', revisado_em: e.revisado_em || e.data }); };
+    (resumo.aprovados || []).forEach((e) => add(e, 'Aprovado')); (resumo.reprovados || []).forEach((e) => add(e, 'Reprovado')); (resumo.aguardando || []).forEach((e) => add(e, null));
+    return { env, rev };
+  }
   async function loadResumo() {
     const msg = $('#r-msg'); const n = ++resumoReq;
     const sel = $('#r-reg');
@@ -1554,64 +1588,85 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       if (n !== resumoReq) return;
       if (PUB && !r) { msg.hidden = false; msg.textContent = 'Não consegui carregar o Resumo. Tente de novo em instantes. · 加载失败'; return; }
       if (!promotoresOk && !PUB) await carregarPromotores();
+      if (decisoes === null) await carregarDecisoes();
       if (n !== resumoReq) return;
       resumo = r; msg.hidden = true; renderResumo();
     } catch (e) { msg.hidden = false; msg.textContent = errMsg(e); }
   }
   function renderResumo() {
     if (!resumo) return;
-    if (isRegional() && !(resumo.meus || []).length) { $('#r-kpis').replaceChildren(); $('#r-corpo').replaceChildren(el('div', 'empty', 'Você ainda não está ligado a nenhum estado (您尚未关联任何州). Peça ao administrador para colocar você em "Responsáveis por estado". · 请联系管理员'));
+    if (isRegional() && !(resumo.meus || []).length) { $('#r-kpis').replaceChildren(); $('#r-corpo').replaceChildren(el('div', 'empty', 'Você ainda não está ligado a nenhum estado (您尚未关联任何州). Peça ao administrador para ligar você aos seus estados.')); $('#r-graf').replaceChildren();
       $('#r-sub').textContent = ''; return; }
-    const lojas = (resumo.lojas || []).filter(noResumo);   // só mesas de experiência + operadoras
     const regTxt = (resumo.estados && resumo.estados.length) ? resumo.estados.join(', ') : 'todos · 全部';
-    $('#r-sub').textContent = 'Estados · 州: ' + regTxt + '. Só lojas com mesa de experiência e lojas das operadoras (Claro, Vivo, Tim, Fast). · 仅含体验台门店和运营商门店';
+    $('#r-sub').textContent = 'Estados · 州: ' + regTxt + ' · lojas com mesa de experiência e multimarcas/operadoras · foto vale 30 dias após a aprovação; apontamento tem 7 dias para corrigir · 照片有效期30天，问题7天内整改';
     $('#r-upd').textContent = resumo.atualizado_em ? 'Dados de · 数据更新: ' + fmtEm(resumo.atualizado_em) : '';
-    const lojaDe = (canal, raw) => { const c = canalNorm(canal), n = numDe(raw); if (!n) return null; const cand = lojas.filter((l) => l.canal === c && (codN(l.codigo) === codN(raw) || digL(l.codigo) === n)); return cand.length === 1 ? cand[0] : (cand.find((l) => codN(l.codigo) === n) || null); };
-    // reprovadas que ainda não tiveram foto nova aprovada
+    const { env, rev } = resumoEnvRev(); const B = v2Base(resumo.lojas || [], env, rev); const T = new Date();
+    const lojaDe = (canal, raw) => B.achar(canal, raw) || null;
     const ap = (resumo.aprovados || []).map((a) => Object.assign({}, a, { c: canalNorm(a.canal), n: numDe(a.loja_raw), d: new Date(a.data) }));
-    const rep0 = (resumo.reprovados || []).map((x) => Object.assign({}, x, { c: canalNorm(x.canal), n: numDe(x.loja_raw), d: new Date(x.data) }));
-    const vistos = new Set();
-    const reprov = rep0.filter((x) => {
-      const corrigida = ap.some((a) => a.c === x.c && a.d > x.d && (x.n ? a.n === x.n : promotorK(a.nome) === promotorK(x.nome)));
-      const k = x.c + '|' + (x.n || promotorK(x.nome)); if (corrigida || vistos.has(k)) return false; vistos.add(k); return true; });
-    const apont = lojas.filter((l) => apsR(l).length);
-    const velhas = lojas.filter((l) => l.situacao === 'Pendente');   // foto pendente: loja ainda sem foto
-    // envio já feito, esperando aprovação (o mais recente por loja)
-    const aguarda = new Map(); (resumo.aguardando || []).forEach((e) => { const l = lojaDe(e.canal, e.loja_raw); if (l && !aguarda.has(l.id)) aguarda.set(l.id, e); });
-    // filtro de canal
-    const sc = $('#r-canal'); const cur = sc.value;
-    const cns = [...new Set(reprov.map((x) => x.c).concat(apont.map((l) => l.canal), velhas.map((l) => l.canal)))].sort();
-    sc.replaceChildren(new Option('Todos os canais · 全部渠道', ''), ...cns.map((c) => new Option(c, c))); sc.value = cns.includes(cur) ? cur : '';
-    const fc = canaisDe('r-canal');
-    const tp = $('#r-tipo').value;   // '' = as duas listas · 'v' = só foto pendente · 'a' = só apontamento
-    const fp = $('#r-prom').value;   // tipo de promotor ('-' = não respondeu)
+    // filtros
+    const sc = $('#r-canal'); const cur = sc.value; const cns = [...new Set(B.lojas.map((l) => l.canal))].sort();
+    if ([...sc.options].map((o) => o.value).join('|') !== ['', ...cns].join('|')) { sc.replaceChildren(new Option('Todos os canais · 全部渠道', ''), ...cns.map((c) => new Option(c, c))); sc.value = cns.includes(cur) ? cur : ''; }
+    const fc = canaisDe('r-canal'), tp = $('#r-tipo').value, fp = $('#r-prom').value;
     const okProm = (l) => { if (!fp) return true; const pm = promotorDe(l); return fp === '-' ? !pm : !!pm && pm.tipo === fp; };
-    const R = [] /* reprovadas não entram no Resumo (ficam no histórico de cada envio) */, A = tp === 'v' ? [] : apont.filter((l) => okCanal(fc, l.canal) && okProm(l)), V = tp === 'a' ? [] : velhas.filter((l) => okCanal(fc, l.canal) && okProm(l));
-    resumoVisivel = { R, A, V, lojaDe };
-    desenharMesasCanal(lojas.filter((l) => okCanal(fc, l.canal)), lojaDe, aguarda);   // toda loja da matriz do Feishu = 1 mesa
-    const k = $('#r-kpis'); k.replaceChildren(); k.hidden = true;
-    [['Foto pendente · 未上传', V.length, 'aw', 'r-sec-v', 'v'], ['Com apontamento · 有问题', A.length, 'aw', 'r-sec-a', 'a']].filter((x) => !tp || x[4] === tp).forEach(([t, v, c, id]) => {
-      const d = el('button', 'count ' + c); d.type = 'button'; d.style.textAlign = 'left'; d.style.cursor = 'pointer'; d.append(el('b', null, String(v)), el('span', null, t));
-      d.addEventListener('click', () => { const s0 = document.getElementById(id); if (s0) s0.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); k.appendChild(d); });
+    const L = B.lojas.filter((l) => okCanal(fc, l.canal) && okProm(l));
+    const t = v2Stats(L, B, T);
+    const F = L.filter((l) => l._st.s === 'p' && l._st.why !== 'aguard'), W = L.filter((l) => l._st.pend.length), A = L.filter((l) => l._st.s === 'a');
+    resumoVisivel = { R: [], A: tp === 'v' ? [] : A, V: tp === 'a' ? [] : F, lojaDe };
+    // ---- números + cards por categoria ----
+    const g = $('#r-graf'); g.replaceChildren(); g.hidden = false; g.style.cssText = 'margin:12px 0';
+    const pc = (v) => t.n ? Math.round(v * 100 / t.n) : 0;
+    const kp = C('div', 'rs-kpis');
+    const k = (cor, tit, v, sub, barra, alvo) => { const d = C(alvo ? 'button' : 'div', 'rs-k'); d.style.borderTopColor = cor; if (alvo) { d.type = 'button'; d.style.cssText += ';text-align:left;font:inherit;cursor:pointer'; d.addEventListener('click', () => { const s0 = document.getElementById(alvo); if (s0) s0.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); }
+      d.append(E('span', '', tit), E('b', 'color:' + (cor === '#1b1f1d' ? 'inherit' : cor), String(v)), E('small', '', sub)); if (barra != null) d.appendChild(C('div', 'pg', E('i', 'width:' + barra + '%;background:' + cor))); kp.appendChild(d); };
+    const ne = L.filter((l) => l.cat === 'e').length;
+    k('#1b1f1d', 'Total de lojas · 门店总数', t.n, ne + ' experiência · ' + (t.n - ne) + ' multimarcas');
+    k('#1f7a4b', 'Lojas OK · 合格', t.o, pc(t.o) + '% das lojas', pc(t.o));
+    k('#9a6b00', 'Com apontamento · 有问题', t.a, pc(t.a) + '% das lojas', pc(t.a), 'r-sec-a');
+    k('#b33030', 'Pendentes de foto · 未上传', F.length, pc(F.length) + '% das lojas', pc(F.length), 'r-sec-v');
+    k('#3b6fd1', 'Aguardando aprovação · 待审核', W.length, W.length ? 'fotos enviadas, falta a nossa aprovação' : 'nenhuma na fila', pc(W.length), 'r-sec-w');
+    g.appendChild(kp);
+    g.appendChild(E('div', 'display:flex;flex-wrap:wrap;gap:14px;font-size:.78rem;margin-top:12px;align-items:center',
+      ...[['#2e9a5e', 'OK · 合格'], ['#e0a100', 'Com apontamento · 有问题'], ['#d64545', 'Pendente de foto · 未上传'], ['#3b6fd1', 'Aguardando aprovação · 待审核']].map(([c, x]) => E('span', 'display:flex;align-items:center;gap:6px', E('span', 'width:12px;height:12px;border-radius:3px;background:' + c), x)),
+      E('span', 'color:var(--muted)', '· número dentro da barra = lojas · % à direita = lojas OK')));
+    const barra = (lst, alto) => { const tt = { o: 0, a: 0, p: 0, w: 0 }; lst.forEach((l) => { const s0 = l._st; tt[s0.s === 'p' && s0.why === 'aguard' ? 'w' : s0.s]++; });
+      const b = C('div', 'rs-bar'); b.style.height = alto + 'px'; [['o', '#2e9a5e'], ['a', '#e0a100'], ['p', '#d64545'], ['w', '#3b6fd1']].forEach(([kk, cor]) => { const v = tt[kk]; if (!v) return; const i = E('i', 'width:' + (v * 100 / lst.length) + '%;background:' + cor, v * 100 / lst.length >= 7 ? String(v) : ''); i.title = v + ' lojas'; b.appendChild(i); });
+      return { b, tt }; };
+    const cats = C('div', 'rs-cats');
+    [['e', 'Mesa de experiência', '体验台'], ['m', 'Multimarcas e operadoras', '多品牌 · 运营商']].forEach(([c, nome, zh]) => {
+      const Lc = L.filter((l) => l.cat === c); if (!Lc.length) return;
+      const { b, tt } = barra(Lc, 32); const pok = Math.round(tt.o * 100 / Lc.length);
+      const mini = (cor, v, x) => E('div', '', E('b', 'display:block;font-size:1.25rem;color:' + cor, String(v)), E('span', 'font-size:.72rem;color:var(--muted)', x));
+      const card = C('section', 'rs-cat', E('div', 'display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap', E('div', '', E('b', 'font-size:1.1rem;display:block', nome), E('span', 'font-size:.78rem;color:var(--muted)', zh + ' · ' + Lc.length + ' lojas')), E('div', 'text-align:right', E('b', 'font-size:2rem;line-height:1;color:#1f7a4b;display:block', pok + '%'), E('span', 'font-size:.75rem;color:var(--muted)', 'lojas OK'))),
+        b, E('div', 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px', mini('#1f7a4b', tt.o, 'OK · 合格'), mini('#9a6b00', tt.a, 'Apontamento · 有问题'), mini('#b33030', tt.p, 'Pendente · 未上传'), mini('#3b6fd1', tt.w, 'Aguardando · 待审核')));
+      const lista = E('div', 'border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px', E('span', 'font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.05em;text-transform:uppercase', 'Por canal · 按渠道'));
+      const por = {}; Lc.forEach((l) => { (por[l.canal] = por[l.canal] || []).push(l); });
+      Object.keys(por).sort((x, y) => por[y].length - por[x].length).forEach((cn) => { const r = barra(por[cn], 22);
+        lista.appendChild(C('div', 'rs-can', E('div', '', E('b', 'display:block;font-size:.85rem', cn), E('span', 'font-size:.72rem;color:var(--muted)', por[cn].length + ' lojas')), r.b, E('b', 'text-align:right;color:#1f7a4b;font-size:.85rem', Math.round(r.tt.o * 100 / por[cn].length) + '%'))); });
+      card.appendChild(lista); cats.appendChild(card); });
+    if (!L.length) cats.appendChild(el('p', 'note', 'Nenhuma loja nesta seleção. · 无门店'));
+    g.appendChild(cats);
+    // ---- listas ----
+    const kk = $('#r-kpis'); kk.replaceChildren(); kk.hidden = true;
     const box = $('#r-corpo'); box.replaceChildren(); resumoTextos = [];
     const secao = secaoResumo(box);
-    const pills = (arr) => { const f = document.createDocumentFragment(); arr.forEach((p) => f.appendChild(el('span', 'pb', p))); return f; };
-    const nomeL = (l) => l.canal + ' ' + l.codigo + ' · ' + titulo(l.loja);
+    const nomeL = (l) => l.canal + ' ' + l.codigo + ' · ' + titulo(l.loja), cid = (l) => [titulo(l.cidade), l.uf].filter(Boolean).join(' / ');
     const ordUF = (a, b) => String(a.uf || '').localeCompare(String(b.uf || ''));
-    const promCel = (l) => {   // só o tipo (Fixo / Híbrido / Sem promotor), sem nome
-      const pm = promotorDe(l); if (!pm) return '—';
-      const pl = el('span', 'pb', pm.tipo + (pm.tipo === 'Fixo' ? ' · 固定' : pm.tipo === 'Híbrido' ? ' · 兼职' : pm.tipo === 'Sem promotor' ? ' · 无' : ''));
-      if (pm.tipo === 'Fixo') { pl.style.background = '#e3f4e8'; pl.style.color = '#1d6b3a'; } else if (pm.tipo === 'Híbrido') { pl.style.background = '#fff4d6'; pl.style.color = '#6b4e00'; }
-      return pl;
-    };
-    const sitPend = (l) => { const e = aguarda.get(l.id); if (!e) return el('span', 'pb', '⛔ Não enviou · 未提交');
-      const x = el('span', 'pb', '📨 Enviada ' + new Date(e.data).toLocaleDateString('pt-BR') + ' · aguardando aprovação · 待审核'); x.style.background = '#fff4d6'; x.style.color = '#6b4e00'; return x; };
-    if (tp !== 'a') secao('r-sec-v', 'Lojas com foto pendente · 未上传照片', ['Loja · 门店', 'Cidade / UF · 城市/州', 'Promotor · 促销员', 'Situação · 状态', 'Anotação · 备注'],
-      V.slice().sort((a, b) => (aguarda.has(a.id) - aguarda.has(b.id)) || ordUF(a, b)).map((l) => [nomeL(l), [titulo(l.cidade), l.uf].filter(Boolean).join(' / '), promCel(l), sitPend(l), l.observacao || '']),
-      'Nenhuma loja com foto pendente. 👏 · 无待上传门店');
-    if (tp !== 'v') secao('r-sec-a', 'Lojas com apontamento de VM · 有陈列问题', ['Loja · 门店', 'Cidade / UF · 城市/州', 'Promotor · 促销员', 'Apontamentos · 问题', 'Anotação · 备注', 'Fotos · 照片'],
-      A.slice().sort(ordUF).map((l) => [nomeL(l), [titulo(l.cidade), l.uf].filter(Boolean).join(' / '), promCel(l), pills(apsR(l).map(apZh)), anotResumo(l, ap, lojaDe), botaoFotosResumo(l, ap, lojaDe)]),
-      'Nenhuma loja com apontamento. · 无问题门店');
+    const catTag = (l) => { const x = C('span', 'rs-tag', l.cat === 'e' ? 'Experiência' : 'Multimarcas'); x.style.background = l.cat === 'e' ? '#e8f3ec' : '#eef3fc'; x.style.color = l.cat === 'e' ? '#1f6f45' : '#2c4a7a'; return x; };
+    const promCel = (l) => { const pm = promotorDe(l); if (!pm) return '—'; const pl = el('span', 'pb', pm.tipo); if (pm.tipo === 'Fixo') { pl.style.background = '#e3f4e8'; pl.style.color = '#1d6b3a'; } else if (pm.tipo === 'Híbrido') { pl.style.background = '#fff4d6'; pl.style.color = '#6b4e00'; } return pl; };
+    const tag = (txt, bg, cor) => { const x = el('span', 'pb', txt); x.style.background = bg; x.style.color = cor; return x; };
+    const sitP = (l) => { const st = l._st; const m = { vencida: '⌛ Foto vencida em ' + fdia(st.venceu) + ' · 照片过期', apvenc: '⏰ Apontamento não corrigido (venceu ' + fdia(st.venceu) + ') · 问题未整改', reprov: '↺ Reprovada · reenviar · 重新提交', nunca: '⛔ Não enviou · 未提交' }[st.why] || '⛔ Não enviou · 未提交'; return tag(m, '#fde8e8', '#a32727'); };
+    const borda = (id, cor) => { const s0 = document.getElementById(id); if (s0) s0.style.borderLeft = '5px solid ' + cor; };
+    if (tp !== 'a') { secao('r-sec-v', 'Lojas com foto pendente · 未上传照片', ['Loja · 门店', 'Categoria', 'Cidade / UF · 城市/州', 'Promotor · 促销员', 'Situação · 状态', 'Anotação · 备注'],
+      F.slice().sort(ordUF).map((l) => [nomeL(l), catTag(l), cid(l), promCel(l), sitP(l), l.observacao || '']), 'Nenhuma loja com foto pendente. 👏 · 无待上传门店'); borda('r-sec-v', '#d64545');
+      const dd = (d) => Math.floor((T - d) / DIA_MS);
+      secao('r-sec-w', 'Enviadas, aguardando nossa aprovação · 已提交待审核', ['Loja · 门店', 'Categoria', 'Cidade / UF · 城市/州', 'Promotor · 促销员', 'Enviada em · 提交日期', 'Situação · 状态'],
+        W.slice().sort((a, b) => a._st.pend[0].d - b._st.pend[0].d).map((l) => { const d0 = l._st.pend[0].d, n = dd(d0); return [nomeL(l), catTag(l), cid(l), promCel(l), fdia(d0), tag('⏳ há ' + (n <= 0 ? 'menos de 1 dia' : n + (n === 1 ? ' dia' : ' dias')) + ' · 待审核', '#eef3fc', '#2c4a7a')]; }),
+        'Nenhuma foto esperando aprovação. · 无待审核'); borda('r-sec-w', '#3b6fd1'); }
+    if (tp !== 'v') { secao('r-sec-a', 'Lojas com apontamento de VM · 有陈列问题', ['Loja · 门店', 'Categoria', 'Cidade / UF · 城市/州', 'Promotor · 促销员', 'Apontamentos · 问题', 'Prazo para corrigir · 整改期限', 'Anotação · 备注', 'Fotos · 照片'],
+      A.slice().sort((a, b) => a._st.vence - b._st.vence).map((l) => { const st = l._st, n = Math.ceil((st.vence - T) / DIA_MS); const f = document.createDocumentFragment(); st.u.mot.map(apZh).forEach((p) => f.appendChild(el('span', 'pb', p)));
+        const pz = n <= 2 ? tag('⏰ até ' + fdia(new Date(st.vence - 1)) + ' · ' + (n <= 1 ? 'último dia' : 'vence em ' + n + ' dias'), '#fde8e8', '#a32727') : tag('até ' + fdia(new Date(st.vence - 1)) + ' · faltam ' + n + ' dias', '#fff4d6', '#6b4e00');
+        return [nomeL(l), catTag(l), cid(l), promCel(l), f, pz, st.u.obs && !OBS_GENERICA.test(st.u.obs) ? st.u.obs : (l.observacao || ''), botaoFotosResumo(l, ap, lojaDe)]; }),
+      'Nenhuma loja com apontamento no prazo. · 无问题门店'); borda('r-sec-a', '#e0a100'); }
   }
   // Resumo: só lojas com mesa de experiência (tipo de mesa marcado) e lojas das operadoras (form Checklist Fast/Operadoras)
   const CANAIS_OPER = new Set(['Claro', 'Vivo', 'Tim', 'Fast']);
@@ -1720,7 +1775,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     V.forEach((l) => { const x = porLoja.get(chave(l)); if (x) x.v = true; else porLoja.set(chave(l), { l, ap: false, v: true }); });
     [...porLoja.values()].sort((a, b) => String(a.l.uf || '').localeCompare(String(b.l.uf || '')) || String(a.l.canal).localeCompare(String(b.l.canal)) || (+codN(a.l.codigo) || 0) - (+codN(b.l.codigo) || 0))
       .forEach(({ l, ap, v }) => linhas.push([ap && v ? 'Foto pendente + apontamento' : ap ? 'Apontamento' : 'Foto pendente', l.regiao || '', l.uf || '', l.canal, l.codigo, l.loja].concat(promCsv(l),
-        [ap ? apsR(l).join(', ') : '', v ? 'Sem foto' : '', l.observacao || ''])));
+        [ap ? (l._st && l._st.s === 'a' ? l._st.u.mot : apsR(l)).join(', ') : '', v ? (l._st ? v2Falta(l, new Date()) : 'Sem foto') : '', l.observacao || ''])));
     const csv = '﻿' + linhas.map((x) => x.map((v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'resumo-regiao-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
   }
