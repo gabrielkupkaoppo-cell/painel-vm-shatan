@@ -903,10 +903,10 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     const mx = Math.max(1, ...q.top.map((x) => x[1])); q.top.forEach(([m, v]) => c.appendChild(C('div', 'v2-hb', E('span', '', m), C('div', 't', E('i', 'width:' + Math.round(v * 100 / mx) + '%;background:#e0a100')), E('span', '', v + '%'))));
     return c;
   }
-  function v2Tabela(titulo, cols, linhas) {
+  function v2Tabela(tit, cols, linhas) {
     const t = el('table'); const h = el('tr'); cols.forEach((x) => h.appendChild(el('th', null, x))); const th = el('thead'); th.appendChild(h); t.appendChild(th);
     const tb = el('tbody'); linhas.forEach((cells) => { const tr = el('tr'); cells.forEach((v) => { const td = el('td'); if (v instanceof Node) td.appendChild(v); else td.textContent = v == null ? '' : String(v); tr.appendChild(td); }); tb.appendChild(tr); }); t.appendChild(tb);
-    return C('div', 'v2c', E('b', '', titulo), E('div', 'overflow-x:auto', t));
+    return C('div', 'v2c', E('b', '', tit), E('div', 'overflow-x:auto', t));
   }
   function v2Canais(L, B, T) {
     const por = {}; L.forEach((l) => { (por[l.canal] = por[l.canal] || []).push(l); });
@@ -934,13 +934,13 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     meses.forEach((m, i) => { const t = vals[i]; c.appendChild(C('div', 'v2-hb', E('span', '', m.nome + (m.parcial ? ' (parcial)' : '')), C('div', 't', E('i', 'width:' + t.po + '%;background:#2e9a5e'), E('i', 'width:' + t.pa + '%;background:#e0a100'), E('i', 'width:' + t.pp + '%;background:#d64545')), E('b', '', t.po + '%'))); });
     return c;
   }
-  function v2Lista(titulo, L, T, comChips) {
+  function v2Lista(tit, L, T, comChips) {
     const s = V2.filtroS; const ord = { p: 0, a: 1, o: 2 };
     const vis = L.filter((l) => !comChips || !s || l._st.s === s).sort((a, b) => ord[a._st.s] - ord[b._st.s] || ((a._st.vence || 0) - (b._st.vence || 0)) || String(a.uf).localeCompare(String(b.uf)));
-    const head = E('div', 'display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between', E('b', '', titulo + ' — ' + vis.length));
+    const head = E('div', 'display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between', E('b', '', tit + ' — ' + vis.length));
     if (comChips) { const ch = C('div', 'v2-chips'); [['', 'Todas · ' + L.length], ['o', 'OK · ' + L.filter((l) => l._st.s === 'o').length], ['a', 'Com apontamento · ' + L.filter((l) => l._st.s === 'a').length], ['p', 'Pendentes · ' + L.filter((l) => l._st.s === 'p').length]]
       .forEach(([k, t]) => { const b = E('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(s === k)); b.addEventListener('click', () => { V2.filtroS = k; v2Render(); }); ch.appendChild(b); }); head.appendChild(ch); }
-    const txt = '*' + titulo.split(' · ')[0] + ' — ' + vis.length + '*' + (vis.length ? '\n' + vis.map((l) => '• ' + v2Nome(l) + ' (' + [titulo(l.cidade), l.uf].filter(Boolean).join('/') + ') — ' + v2SitTxt[l._st.s].split(' · ')[0] + ' — ' + v2Falta(l, T)).join('\n') : '');
+    const txt = '*' + tit.split(' · ')[0] + ' — ' + vis.length + '*' + (vis.length ? '\n' + vis.map((l) => '• ' + v2Nome(l) + ' (' + [titulo(l.cidade), l.uf].filter(Boolean).join('/') + ') — ' + v2SitTxt[l._st.s].split(' · ')[0] + ' — ' + v2Falta(l, T)).join('\n') : '');
     V2.textos.push(txt);
     const cp = el('button', 'btn', 'Copiar lista · 复制'); cp.type = 'button'; cp.addEventListener('click', () => copiarTxt(cp, txt)); head.appendChild(cp);
     const linhas = vis.map((l) => { const hb = el('button', 'btn', 'Histórico · 记录'); hb.type = 'button'; hb.addEventListener('click', () => v2Historico(l));
