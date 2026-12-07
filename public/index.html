@@ -818,7 +818,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       const l = achar(r && r.canal_corrigido ? r.canal_corrigido : e.canal, r && r.loja_corrigida ? r.loja_corrigida : e.loja_raw); if (!l) return;
       const x = ev.get(l.id) || { dec: [], pend: [] }; ev.set(l.id, x);
       const de = new Date(e.data);
-      if (!r || !r.status) { x.pend.push({ d: de, key: e.key }); return; }
+      if (!r || !r.status) { if (!antesDoReset(de)) x.pend.push({ d: de, key: e.key }); return; }
       if (r.status !== 'Aprovado' && r.status !== 'Reprovado') return;
       const mot = String(r.motivos || '').split(/;\s*/).map((t) => t.trim()).filter(Boolean);
       x.dec.push({ d: new Date(r.revisado_em || e.data), env: de, key: e.key, st: r.status === 'Reprovado' ? 'R' : mot.length ? 'P' : 'A', mot, obs: String(r.obs || '').trim() });
@@ -1229,6 +1229,11 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       bulkArmed = false; render(); if (inst.length) renderInst();
     } catch (e) { b.disabled = false; bulkArmed = false; info.textContent = errMsg(e); }
   }
+  // Reset da fila (07/12/2026 17:45): envios aguardando ou reprovados ANTES deste momento ficam guardados no banco,
+  // mas saem da fila de Aprovações, das Suspeitas e dos Códigos errados, e não contam como "aguardando" no Painel/Resumo.
+  // Os aprovados continuam valendo. Para desfazer, é só apagar esta data.
+  const RESET_FILA = new Date('2026-12-07T17:45:00-03:00');
+  const antesDoReset = (d) => !!d && d < RESET_FILA;
   const stOf = (r) => { const x = reviews.get(r.key); return !x ? 'aw' : (x.status === 'Aprovado' ? 'ap' : x.status === 'Reprovado' ? 'rp' : x.status === 'Substituído' ? 'sb' : x.status === 'Descartado' ? 'ds' : 'aw'); };
   const stTxt = { aw: 'Aguardando', ap: 'Aprovado', rp: 'Reprovado', sb: 'Substituído', ds: 'Descartado' };
 
@@ -1243,6 +1248,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       resp = new Map((rp || []).map((x) => [x.uf, x]));
       decisoesSusp = new Map((sd || []).map((x) => [x.caso, x]));
       rows = shapeEnvios(env); reviews = shapeRevs(rev); corr.clear();
+      rows = rows.filter((r) => !(antesDoReset(r.data) && (stOf(r) === 'aw' || stOf(r) === 'rp')));
       rows.forEach((r) => { const v = reviews.get(r.key); if (v && v.loja_corrigida) aplicarCorrecao(r, { canal: v.canal_corrigido || r.canal, codigo: v.loja_corrigida });
         if (v && v.mesa_corrigida) { r.mesaOrig = r.mesa; r.mesa = v.mesa_corrigida; } }); corrMesa.clear();
       calcRepetidas(); if (inst.length) renderInst();
