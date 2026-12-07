@@ -943,12 +943,12 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   function v2Canais(L, B, T) {
     const por = {}; L.forEach((l) => { (por[l.canal] = por[l.canal] || []).push(l); });
     const itens = Object.keys(por).sort((a, b) => por[b].length - por[a].length).map((c) => { const t = v2Stats(por[c], B, T); return { nome: c, sub: t.n + ' lojas', o: t.po, a: t.pa, p: Math.max(0, 100 - t.po - t.pa) }; });
-    return C('div', 'v2c', E('div', 'display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px', E('div', '', E('b', '', 'Por canal · 按渠道'), E('div', 'font-size:.78rem;color:var(--muted)', 'número em cima = % de lojas OK (parte verde)')), v2Legenda()), v2Colunas(itens, { meta: 90 }));
+    return C('div', 'v2c', E('div', 'display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px', E('div', '', E('b', '', 'Por canal · 按渠道'), E('div', 'font-size:.78rem;color:var(--muted)', 'número à direita = % de lojas OK')), v2Legenda()), v2Colunas(itens, { meta: 90 }));
   }
   function v2Regioes(L, B, T) {
     const por = {}; L.forEach((l) => { (por[l.regiao || '—'] = por[l.regiao || '—'] || []).push(l); });
     const itens = Object.keys(por).sort().map((r) => { const t = v2Stats(por[r], B, T); return { nome: r, sub: t.n + ' lojas', o: t.po, a: t.pa, p: Math.max(0, 100 - t.po - t.pa) }; });
-    return C('div', 'v2c', E('div', 'display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px', E('div', '', E('b', '', 'Por região · 按区域'), E('div', 'font-size:.78rem;color:var(--muted)', 'número em cima = % de lojas OK (parte verde)')), v2Legenda()), v2Colunas(itens, { meta: 90 }));
+    return C('div', 'v2c', E('div', 'display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px', E('div', '', E('b', '', 'Por região · 按区域'), E('div', 'font-size:.78rem;color:var(--muted)', 'número à direita = % de lojas OK')), v2Legenda()), v2Colunas(itens, { meta: 90 }));
   }
   // rosca: partes [[valor, cor, rótulo]]; no meio, o texto pedido
   function v2Rosca(partes, tam, meio, sub) {
@@ -986,7 +986,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   }
   function v2Mes(L, B, meses) {
     const itens = meses.map((m) => { const t = v2Stats(L, B, m.T); return { nome: m.nome, sub: m.parcial ? 'parcial' : '', parcial: m.parcial, o: t.po, a: t.pa, p: Math.max(0, 100 - t.po - t.pa) }; });
-    return C('div', 'v2c', E('div', 'display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px', E('div', '', E('b', '', 'Mês a mês · 月度'), E('div', 'font-size:.78rem;color:var(--muted)', 'situação no último dia de cada mês · número = % OK')), v2Legenda()), v2Colunas(itens, { meta: 90 }));
+    return C('div', 'v2c', E('div', 'display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px', E('div', '', E('b', '', 'Mês a mês · 月度'), E('div', 'font-size:.78rem;color:var(--muted)', 'situação no último dia de cada mês · número à direita = % OK')), v2Legenda()), v2Colunas(itens, { meta: 90 }));
   }
   function v2Lista(tit, L, T, comChips) {
     const s = V2.filtroS; const ord = { p: 0, a: 1, o: 2 };
@@ -1024,7 +1024,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       ...s.map((x, i) => E('div', 'border-radius:10px;padding:10px 12px;font-size:.78rem;background:' + (i ? '#eef3fc' : '#f3faf6'), E('b', 'font-size:1rem;color:' + x.cor, dif(x.val[x.val.length - 1] - x.val[0])), ' ' + (i ? 'Multimarcas' : 'Mesa de experiência') + ' desde ' + meses[0].nome + ' · ' + (x.val[x.val.length - 1] >= 90 ? 'meta atingida' : 'faltam ' + (90 - x.val[x.val.length - 1]) + ' p.p. para a meta'))))); }
     const pit = [['Fixo', (l) => (promotorDe(l) || {}).tipo === 'Fixo'], ['Híbrido', (l) => (promotorDe(l) || {}).tipo === 'Híbrido'], ['Sem promotor', (l) => (promotorDe(l) || {}).tipo === 'Sem promotor'], ['Não respondeu', (l) => !promotorDe(l)]].map(([n, f]) => {
       const Lp = L.filter(f), tp = v2Stats(Lp, B, T); return { nome: n, sub: Lp.length + ' lojas', o: Lp.length ? tp.po : 0, a: Lp.length ? tp.pa : 0, p: Lp.length ? Math.max(0, 100 - tp.po - tp.pa) : 0, rot: Lp.length ? null : '—' }; });
-    const pr = C('div', 'v2c', E('div', 'display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px', E('div', '', E('b', '', 'Por tipo de promotor · 按促销员类型'), E('div', 'font-size:.78rem;color:var(--muted)', 'número em cima = % de lojas OK (parte verde)')), v2Legenda()), v2Colunas(pit, { meta: 90 }));
+    const pr = C('div', 'v2c', E('div', 'display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px', E('div', '', E('b', '', 'Por tipo de promotor · 按促销员类型'), E('div', 'font-size:.78rem;color:var(--muted)', 'número à direita = % de lojas OK')), v2Legenda()), v2Colunas(pit, { meta: 90 }));
     box.appendChild(C('div', 'v2row', mes, pr));
     box.appendChild(C('div', 'v2c', E('b', '', 'Como a situação é calculada · 规则'), E('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;font-size:.85rem',
       E('div', 'background:#f3faf6;border-radius:10px;padding:10px 12px', E('b', 'color:#1f7a4b', 'OK'), E('br'), 'Última foto aprovada sem apontamento, há menos de 30 dias.'),
