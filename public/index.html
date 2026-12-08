@@ -1528,16 +1528,32 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     }
     renderBusca(); renderRel();
   }
+  // histórico de fotos direto no card da consulta: cada envio com data, situação e as fotos (carregam quando o card aparece na tela)
   function ultimoEnvioPub(l) {
     const B = consulta.B, lb = B.lojas.find((x) => x.id === l.id), ul = el('ul'); ul.style.margin = '0';
     if (!lb) { ul.appendChild(el('li', null, 'Nenhum envio pelo Forms encontrado para este código.')); return ul; }
     const x = B.ev.get(lb.id) || { dec: [], pend: [] }; const T = new Date(); lb._st = v2St(x, T);
-    const its = x.dec.map((v) => ({ d: v.env, t: v.st === 'R' ? 'Reprovada · 驳回' : v.st === 'P' ? 'Aprovada com apontamento · 有问题' : 'Aprovada · 通过' })).concat(x.pend.map((p) => ({ d: p.d, t: 'Aguardando aprovação · 待审核' }))).sort((a, b) => b.d - a.d);
-    const li = el('li', null, its.length ? 'Último envio do Forms: ' + fmtD(its[0].d) + ' · ' + its[0].t + ' ' : 'Nenhum envio pelo Forms encontrado para este código. ');
-    const hb = el('button', 'linkbtn', 'ver histórico e fotos · 记录'); hb.type = 'button'; hb.addEventListener('click', () => v2Historico(lb, B)); li.appendChild(hb); ul.appendChild(li);
-    if (its.length) ul.appendChild(el('li', 'note', its.length + ' envio(s) no total pelo Forms.'));
+    const its = x.dec.map((v) => ({ d: v.env, key: v.key, v })).concat(x.pend.map((p) => ({ d: p.d, key: p.key }))).sort((a, b) => b.d - a.d);
+    if (!its.length) { ul.appendChild(el('li', null, 'Nenhum envio pelo Forms encontrado para este código.')); return ul; }
+    const li = el('li', null, 'Histórico de fotos · 照片记录 (' + its.length + (its.length === 1 ? ' envio' : ' envios') + ') ');
+    const hb = el('button', 'linkbtn', 'abrir histórico completo'); hb.type = 'button'; hb.addEventListener('click', () => v2Historico(lb, B)); li.appendChild(hb);
+    const tl = E('div', 'display:flex;flex-direction:column;gap:12px;margin-top:8px');
+    its.forEach((it) => {
+      const v = it.v; const pl = !v ? v2Pill('n', 'Aguardando aprovação · 待审核') : v.st === 'A' ? v2Pill('o', 'Aprovada · 通过') : v.st === 'P' ? v2Pill('a', 'Aprovada com apontamento · 有问题') : v2Pill('p', 'Reprovada · 驳回');
+      const det = v && v.mot.length ? v.mot.join('; ') : v && v.st === 'A' ? 'Válida até ' + fdia(new Date(v.d.getTime() + (V2_VAL - 1) * DIA_MS)) : '';
+      const g = E('div', 'display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;max-width:640px', E('span', 'font-size:.75rem;color:var(--muted)', 'Carregando fotos…')); g.className = 'cs-fotos';
+      tl.appendChild(E('div', 'border-left:3px solid #e3e8e5;padding-left:10px;display:flex;flex-direction:column;gap:6px', E('div', 'display:flex;gap:8px;align-items:center;flex-wrap:wrap', E('b', 'font-size:.85rem', 'Enviada em ' + fdia(it.d)), pl, det ? E('span', 'font-size:.8rem;color:var(--muted)', det) : null), g));
+      const carregar = async () => { try { const fs = await fotosDoEnvio(it.key); g.replaceChildren(); if (!fs.length) { g.appendChild(E('span', 'font-size:.75rem;color:var(--muted)', !v && PUB ? 'As fotos aparecem aqui depois da aprovação.' : 'Sem fotos neste envio.')); return; }
+          fs.forEach((ft) => { const bx = E('div', 'aspect-ratio:3/4;background:#e9eeeb;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--muted);cursor:zoom-in;text-align:center', ft.label || 'Foto'); g.appendChild(bx);
+            if (ft.path) loadPhoto(ft).then((u) => { bx.replaceChildren(); const im = el('img'); im.src = u; im.alt = ft.label || 'Foto'; im.style.cssText = 'width:100%;height:100%;object-fit:cover'; bx.appendChild(im); bx.addEventListener('click', () => lightbox(u, [...tl.querySelectorAll('.cs-fotos img')].map((m) => m.src))); }).catch(() => { bx.textContent = 'Indisponível'; bx.style.cursor = 'default'; });
+            else { bx.textContent = 'Foto só no Feishu'; bx.style.cursor = 'default'; } }); }
+        catch (e) { g.replaceChildren(E('span', 'font-size:.75rem;color:var(--muted)', 'Não consegui carregar as fotos.')); } };
+      if ('IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); carregar(); } }, { rootMargin: '200px' }); io.observe(g); } else carregar();
+    });
+    li.appendChild(tl); ul.appendChild(li);
     return ul;
   }
+
   function aprovadosPorLoja() {
     const m = new Map();
     rows.forEach((r) => { const l = resolverLoja(r); if (!l) return; const k = chaveL(l.canal, l.codigo); if (!m.has(k)) m.set(k, []); m.get(k).push(r); });
