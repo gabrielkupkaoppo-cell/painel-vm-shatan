@@ -939,6 +939,35 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     const mx = Math.max(1, ...q.top.map((x) => x[1])); q.top.forEach(([m, v]) => c.appendChild(C('div', 'v2-hb', E('span', '', m), C('div', 't', E('i', 'width:' + Math.round(v * 100 / mx) + '%;background:#e0a100')), E('span', '', v + '%'))));
     return c;
   }
+  // apontamentos que mais temos: o da planilha do Feishu + o marcado no site ("Aprovar com apontamento"), com os nomes unificados
+  const V2_APNOME = { 'Foto ruim ou incompleta': 'Foto fora do padrão', 'Telas apagadas (demo)': 'Sem modo demo', 'Canvas errado ou antigo': 'Material / canvas', 'Sem mesa OPPO': 'Sem mesa / sem espaço', 'Sem tag verde / preço': 'Sem tag verde / preço', 'Faltando aparelho': 'Faltando aparelho' };
+  const v2ApDe = (l) => { const set = new Set(String(l.apontamento || '').split(/;\s*/).map((t) => t.trim()).filter(Boolean));
+    if (l._st && l._st.s === 'a') l._st.u.mot.forEach((m) => { if (m !== 'Outro') set.add(V2_APNOME[m] || m); }); return [...set]; };
+  function v2Apontamentos(L) {
+    const por = new Map(); L.forEach((l) => v2ApDe(l).forEach((m) => { if (!por.has(m)) por.set(m, []); por.get(m).push(l); }));
+    const top = [...por.entries()].sort((a, b) => b[1].length - a[1].length); const nl = L.filter((l) => v2ApDe(l).length).length;
+    const tot = top.reduce((a, x) => a + x[1].length, 0) || 1, mx = Math.max(1, ...top.map((x) => x[1].length));
+    const c = C('div', 'v2c', E('div', 'display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px', E('div', '', E('b', '', 'Apontamentos que mais temos · 常见问题'), E('div', 'font-size:.78rem;color:var(--muted)', nl + ' lojas com apontamento hoje (planilha do Feishu + aprovações com apontamento do site) · clique para ver as lojas'))));
+    if (!top.length) c.appendChild(E('span', 'font-size:.85rem;color:var(--muted)', 'Nenhuma loja com apontamento nesta seleção.'));
+    top.forEach(([m, ls]) => { const can = {}; ls.forEach((l) => { can[l.canal] = (can[l.canal] || 0) + 1; }); const onde = Object.entries(can).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => k + ' ' + v).join(' · ');
+      const b = E('button', 'display:flex;flex-direction:column;gap:3px;border:0;background:' + (V2.apont === m ? '#fff7e3' : 'transparent') + ';border-radius:8px;padding:6px 8px;text-align:left;font:inherit;cursor:pointer;width:100%',
+        C('div', 'v2-hb', E('span', 'font-weight:600', m), C('div', 't', E('i', 'width:' + Math.round(ls.length * 100 / mx) + '%;background:#e0a100')), E('b', '', String(ls.length))),
+        E('span', 'font-size:.75rem;color:var(--muted)', Math.round(ls.length * 100 / tot) + '% dos apontamentos · mais em: ' + onde));
+      b.type = 'button'; b.setAttribute('aria-pressed', String(V2.apont === m)); b.addEventListener('click', () => { V2.apont = V2.apont === m ? null : m; v2Render(); }); c.appendChild(b); });
+    // motivos de reprovação das fotos no site (todos os envios; os sem código nem chegam a casar com uma loja)
+    const fc = canaisDe('v2-canal'); const envBy = new Map((V2.env || []).map((e) => [e.key, e])); const rc = {}; let nr = 0;
+    (V2.rev || []).forEach((r) => { if (r.status !== 'Reprovado') return; const e = envBy.get(r.key); if (!e || !okCanal(fc, canalNorm(r.canal_corrigido || e.canal))) return; nr++;
+      const o = String(r.obs || '').toLowerCase(); const set = new Set(String(r.motivos || '').split(/;\s*/).map((t) => t.trim()).filter((t) => t && t !== 'Outro').map((t) => V2_APNOME[t] || t));
+      if (/c[oó]digo/.test(o)) set.add('Sem código da loja / código errado'); else if (/sem foto/.test(o)) set.add('Enviou sem foto'); else if (/canal|preenchimento/.test(o)) set.add('Formulário preenchido errado'); else if (/canvas/.test(o)) set.add('Material / canvas');
+      if (!set.size) set.add('"Outro" sem descrição'); set.forEach((m) => { rc[m] = (rc[m] || 0) + 1; }); });
+    const rt = Object.entries(rc).sort((a, b) => b[1] - a[1]), rm = Math.max(1, ...rt.map((x) => x[1]));
+    const r = C('div', 'v2c', E('b', '', 'Por que as fotos são reprovadas · 驳回原因'), E('div', 'font-size:.78rem;color:var(--muted)', nr + ' envios reprovados no site · um envio pode ter mais de um motivo'));
+    if (!rt.length) r.appendChild(E('span', 'font-size:.85rem;color:var(--muted)', 'Nenhuma reprovação nesta seleção.'));
+    rt.forEach(([m, v]) => r.appendChild(C('div', 'v2-hb', E('span', '', m), C('div', 't', E('i', 'width:' + Math.round(v * 100 / rm) + '%;background:#d64545')), E('b', '', String(v)))));
+    const out = [C('div', 'v2row', c, r)];
+    if (V2.apont && por.has(V2.apont)) out.push(v2Lista('Lojas com "' + V2.apont + '"', por.get(V2.apont), new Date(), false));
+    return out;
+  }
   function v2Tabela(tit, cols, linhas) {
     const t = el('table'); const h = el('tr'); cols.forEach((x) => h.appendChild(el('th', null, x))); const th = el('thead'); th.appendChild(h); t.appendChild(th);
     const tb = el('tbody'); linhas.forEach((cells) => { const tr = el('tr'); cells.forEach((v) => { const td = el('td'); if (v instanceof Node) td.appendChild(v); else td.textContent = v == null ? '' : String(v); tr.appendChild(td); }); tb.appendChild(tr); }); t.appendChild(tb);
@@ -1020,6 +1049,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     box.appendChild(C('div', 'v2row', ...cats));
     box.appendChild(v2Acoes(t, L));
     if (V2.lista) box.appendChild(v2ListaDia(L, t, T));
+    v2Apontamentos(L).forEach((x) => box.appendChild(x));
     // mês a mês por categoria + promotor
     const s = ['e', 'm'].map((c, i) => ({ cor: i ? '#3b6fd1' : '#2e9a5e', val: meses.map((m) => v2Stats(L.filter((l) => l.cat === c), B, m.T).po) }));
     const mes = C('div', 'v2c', E('div', 'display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px', E('div', '', E('b', '', 'Lojas OK por mês · 月度对比'), E('div', 'font-size:.78rem;color:var(--muted)', '% de lojas OK no último dia de cada mês')),
@@ -1045,6 +1075,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     const ant = meses.length > 1 ? v2Stats(Lc, B, meses[meses.length - 2].T).emdia : null;
     box.appendChild(v2Tres(t)); box.appendChild(v2Termo(t, ant)); box.appendChild(v2Acoes(t, Lc));
     if (V2.lista) box.appendChild(v2ListaDia(Lc, t, T));
+    v2Apontamentos(Lc).forEach((x) => box.appendChild(x));
     box.appendChild(v2Qualidade(v2Qual(Lc, B, T)));
     box.appendChild(v2Canais(Lc, B, T)); box.appendChild(C('div', 'v2row', v2Regioes(Lc, B, T), v2Mes(Lc, B, meses)));
     v2Stats(Lc, B, T); box.appendChild(v2Lista('Lojas · 门店', Lc, T, true));
