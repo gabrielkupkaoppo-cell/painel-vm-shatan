@@ -2417,7 +2417,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     const prev = bt('lb-nav lb-prev', '‹', 'Foto anterior', () => go(-1)), next = bt('lb-nav lb-next', '›', 'Próxima foto', () => go(1));
     o.append(img, bt('lb-x', '✕', 'Fechar', () => o.close()));
     if (urls.length > 1) o.append(prev, next, n);
-    o.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } });
+    o.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); o.close(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } });
     o.addEventListener('click', (e) => { if (e.target === o || e.target === img) o.close(); });
     o.addEventListener('close', () => o.remove());
     go(0); document.body.appendChild(o); o.showModal();
