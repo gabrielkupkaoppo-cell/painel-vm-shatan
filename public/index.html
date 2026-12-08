@@ -1060,11 +1060,6 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       const Lp = L.filter(f), tp = v2Stats(Lp, B, T); return { nome: n, sub: Lp.length + ' lojas', o: Lp.length ? tp.po : 0, a: Lp.length ? tp.pa : 0, p: Lp.length ? Math.max(0, 100 - tp.po - tp.pa) : 0, rot: Lp.length ? null : '—' }; });
     const pr = C('div', 'v2c', E('div', 'display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px', E('div', '', E('b', '', 'Por tipo de promotor · 按促销员类型'), E('div', 'font-size:.78rem;color:var(--muted)', 'número à direita = % de lojas OK')), v2Legenda()), v2Colunas(pit, { meta: 90 }));
     box.appendChild(C('div', 'v2row', mes, pr));
-    box.appendChild(C('div', 'v2c', E('b', '', 'Como a situação é calculada · 规则'), E('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;font-size:.85rem',
-      E('div', 'background:#f3faf6;border-radius:10px;padding:10px 12px', E('b', 'color:#1f7a4b', 'OK'), E('br'), 'Última foto aprovada sem apontamento, há menos de 30 dias.'),
-      E('div', 'background:#fffaf0;border-radius:10px;padding:10px 12px', E('b', 'color:#9a6b00', 'Com apontamento'), E('br'), 'Aprovada com apontamento há menos de 7 dias. Foto nova aprovada sem apontamento → volta para OK.'),
-      E('div', 'background:#fdf3f3;border-radius:10px;padding:10px 12px', E('b', 'color:#b33030', 'Pendente'), E('br'), 'Foto vencida (30+ dias) · apontamento não corrigido em 7 dias · reprovada sem reenvio · sem foto aprovada · enviou e aguarda aprovação.')),
-      E('span', 'font-size:.78rem;color:var(--muted)', 'A aprovação continua igual (Aprovar · Aprovar com apontamento · Reprovar). O painel só lê as datas das decisões.')));
   }
   function v2ListaDia(L, t, T) {
     const m = { ap2: ['Apontamentos que vencem em até 2 dias', t.ap2], v7: ['Fotos OK que vencem nos próximos 7 dias', t.v7], venc: ['Vencidas (foto ou apontamento)', L.filter((l) => l._st.s === 'p' && (l._st.why === 'vencida' || l._st.why === 'apvenc'))], aguard: ['Lojas com foto esperando aprovação', L.filter((l) => l._st.pend.length)] }[V2.lista];
