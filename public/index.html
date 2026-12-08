@@ -166,6 +166,10 @@ textarea{width:100%;min-height:3.2rem;resize:vertical}
 .empty{padding:40px 16px;text-align:center;color:var(--muted)}
 .light{position:fixed;inset:0;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;z-index:50;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));cursor:zoom-out}
 .light img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+dialog.light{border:0;margin:0;width:100vw;height:100vh;max-width:none;max-height:none;box-sizing:border-box}dialog.light::backdrop{background:rgba(0,0,0,.86)}
+.lb-nav,.lb-x{position:absolute;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;border-radius:50%;display:flex;align-items:center;justify-content:center;font:inherit}
+.lb-nav{top:50%;transform:translateY(-50%);width:52px;height:52px;font-size:2rem;line-height:1}.lb-nav:hover,.lb-x:hover{background:rgba(255,255,255,.3)}.lb-prev{left:18px}.lb-next{right:18px}
+.lb-x{top:16px;right:18px;width:42px;height:42px;font-size:1.2rem}.lb-n{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);color:#fff;font-size:.85rem;background:rgba(0,0,0,.5);padding:4px 12px;border-radius:20px}
 kbd{font:inherit;font-size:.72rem;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--muted)}
 @media (prefers-reduced-motion: no-preference){.item,.chip{transition:background .15s}}
 .tabs{max-width:1320px;margin:0 auto 14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
@@ -471,7 +475,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     <div><button class="btn" type="button" id="r-link" hidden>🔗 Link público · 分享链接</button> <button class="btn" type="button" id="r-copy">Copiar tudo · 复制</button> <button class="btn" type="button" id="r-csv">Baixar lista · 下载</button></div></div>
   <div class="users" id="r-link-box" style="padding:12px 14px;margin:10px 0" hidden></div>
   <div class="msg" id="r-msg" role="status" hidden></div>
-  <div class="bar"><select id="r-reg" aria-label="Estado" hidden></select> <select id="r-canal" aria-label="Canal"></select> <select id="r-tipo" aria-label="Mostrar"><option value="">Pendentes e apontamentos · 全部</option><option value="v">Só foto pendente · 未上传</option><option value="a">Só com apontamento · 有问题</option></select> <select id="r-prom" aria-label="Tipo de promotor"><option value="">Promotor: todos · 全部</option><option value="Fixo">Fixo · 固定</option><option value="Híbrido">Híbrido · 兼职</option><option value="Sem promotor">Sem promotor · 无</option><option value="-">Não respondeu · 未回答</option></select> <span class="note" id="r-upd"></span></div>
+  <div class="bar"><select id="r-reg" aria-label="Estado" hidden></select> <select id="r-canal" aria-label="Canal"></select> <select id="r-tipo" aria-label="Mostrar"><option value="">Pendentes e apontamentos · 全部</option><option value="v">Só foto pendente · 未上传</option><option value="a">Só com apontamento · 有问题</option><option value="t">Todas as lojas (com histórico) · 全部门店</option></select> <input id="r-busca" type="search" placeholder="Buscar loja, código ou cidade · 搜索" aria-label="Buscar loja" style="min-width:220px"> <select id="r-prom" aria-label="Tipo de promotor"><option value="">Promotor: todos · 全部</option><option value="Fixo">Fixo · 固定</option><option value="Híbrido">Híbrido · 兼职</option><option value="Sem promotor">Sem promotor · 无</option><option value="-">Não respondeu · 未回答</option></select> <span class="note" id="r-upd"></span></div>
   <div class="users" id="r-graf" style="padding:12px 14px;margin:12px 0"></div>
   <div class="counts" id="r-kpis"></div>
   <div id="r-corpo"></div>
@@ -1057,8 +1061,8 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     if (V2.cat === 'g') v2Geral(L, B, T, meses); else v2Categoria(V2.cat, L, B, T, meses);
   }
   // histórico da loja
-  async function v2Historico(l) {
-    const B = v2Base(); const x = B.ev.get(l.id) || { dec: [], pend: [] }; const T = new Date(); const st = v2St(x, T); l._st = st;
+  async function v2Historico(l, B0) {
+    const B = B0 || v2Base(); const x = B.ev.get(l.id) || { dec: [], pend: [] }; const T = new Date(); const st = v2St(x, T); l._st = st;
     const d = el('dialog', 'v2-h'); const corpo = E('div', 'padding:20px 22px;display:flex;flex-direction:column;gap:14px');
     const fechar = el('button', 'btn', 'Fechar · 关闭'); fechar.type = 'button'; fechar.addEventListener('click', () => { d.close(); d.remove(); }); d.addEventListener('close', () => d.remove());
     const sitCor = { o: ['#f3faf6', '#1f7a4b'], a: ['#fffaf0', '#9a6b00'], p: ['#fdf3f3', '#b33030'] }[st.s];
@@ -1078,12 +1082,12 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       const v = it.v; const cor = !v ? '#9aa39e' : v.st === 'A' ? '#2e9a5e' : v.st === 'P' ? '#e0a100' : '#d64545';
       const pl = !v ? v2Pill('n', 'Aguardando aprovação') : v.st === 'A' ? v2Pill('o', 'Aprovada') : v.st === 'P' ? v2Pill('a', 'Aprovada com apontamento') : v2Pill('p', 'Reprovada');
       const det = !v ? 'Foto enviada em ' + fdia(it.p.d) + '.' : v.st === 'A' ? 'Válida até ' + fdia(new Date(v.d.getTime() + (V2_VAL - 1) * DIA_MS)) + '.' : v.st === 'P' ? v.mot.join('; ') + ' · prazo até ' + fdia(new Date(v.d.getTime() + (V2_AP - 1) * DIA_MS)) + '.' : v.mot.join('; ') + '.';
-      const fotos = E('div', 'display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;max-width:520px'); const bf = el('button', 'btn', '📷 Ver fotos · 看照片'); bf.type = 'button';
+      const fotos = E('div', 'display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;max-width:520px'); fotos.className = 'v2-hf'; const bf = el('button', 'btn', '📷 Ver fotos · 看照片'); bf.type = 'button';
       bf.addEventListener('click', async () => { bf.disabled = true; bf.textContent = 'Carregando…';
-        try { const r = await api('/rest/v1/envios?select=fotos&key=eq.' + encodeURIComponent(v ? v.key : it.p.key)); const fs = (r && r[0] && r[0].fotos) || [];
+        try { const fs = await fotosDoEnvio(v ? v.key : it.p.key);
           bf.remove(); if (!fs.length) fotos.appendChild(E('span', 'font-size:.8rem;color:var(--muted)', 'Sem fotos neste envio.'));
           fs.forEach((ft) => { const bx = E('div', 'aspect-ratio:3/4;background:#e9eeeb;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--muted);cursor:zoom-in', ft.label || 'Foto');
-            if (ft.path) loadPhoto(ft).then((u) => { bx.replaceChildren(); const im = el('img'); im.src = u; im.alt = ft.label || 'Foto'; im.style.cssText = 'width:100%;height:100%;object-fit:cover'; bx.appendChild(im); bx.addEventListener('click', () => lightbox(u)); }).catch(() => { bx.textContent = 'Indisponível'; });
+            if (ft.path) loadPhoto(ft).then((u) => { bx.replaceChildren(); const im = el('img'); im.src = u; im.alt = ft.label || 'Foto'; im.style.cssText = 'width:100%;height:100%;object-fit:cover'; bx.appendChild(im); bx.addEventListener('click', () => lightbox(u, [...d.querySelectorAll('.v2-hf img')].map((m) => m.src))); }).catch(() => { bx.textContent = 'Indisponível'; });
             fotos.appendChild(bx); }); }
         catch (e) { bf.disabled = false; bf.textContent = 'Não consegui carregar · tentar de novo'; } });
       fotos.appendChild(bf);
@@ -1570,11 +1574,19 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     if (PUB) { decisoes = []; return; }
     try { decisoes = (await api('/rest/v1/rpc/decisoes_lojas', { method: 'POST', body: {} })) || []; } catch (e) { decisoes = []; }
   }
+  // fotos de um envio: primeiro as que já vieram com o Resumo (serve para visitante e regional); se não, busca no banco
+  const fotosResumo = new Map();
+  async function fotosDoEnvio(key) {
+    if (fotosResumo.has(key)) return fotosResumo.get(key) || [];
+    if (resumo) { const e = ['aprovados', 'reprovados', 'aguardando'].flatMap((k) => resumo[k] || []).find((a) => a.key === key); if (e && e.fotos) return e.fotos; }
+    if (PUB) return [];
+    const r = await api('/rest/v1/envios?select=fotos&key=eq.' + encodeURIComponent(key)); return (r && r[0] && r[0].fotos) || [];
+  }
   function resumoEnvRev() {
     if (decisoes && decisoes.length) return { env: decisoes, rev: decisoes.filter((d) => d.status) };
     // sem a função no banco (ou link público): usa os dados do próprio Resumo, com a data do envio no lugar da data da aprovação
     let i = 0; const env = [], rev = [];
-    const add = (e, st) => { const key = e.key || ('r' + (i++)); env.push({ key, data: e.data, canal: e.canal, loja_raw: e.loja_raw }); if (st) rev.push({ key, status: st, motivos: e.motivos || '', obs: e.obs || '', revisado_em: e.revisado_em || e.data }); };
+    const add = (e, st) => { const key = e.key || ('r' + (i++)); if (e.fotos) fotosResumo.set(key, e.fotos); env.push({ key, data: e.data, canal: e.canal, loja_raw: e.loja_raw }); if (st) rev.push({ key, status: st, motivos: e.motivos || '', obs: e.obs || '', revisado_em: e.revisado_em || e.data }); };
     (resumo.aprovados || []).forEach((e) => add(e, 'Aprovado')); (resumo.reprovados || []).forEach((e) => add(e, 'Reprovado')); (resumo.aguardando || []).forEach((e) => add(e, null));
     return { env, rev };
   }
@@ -1618,8 +1630,9 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     const okProm = (l) => { if (!fp) return true; const pm = promotorDe(l); return fp === '-' ? !pm : !!pm && pm.tipo === fp; };
     const L = B.lojas.filter((l) => okCanal(fc, l.canal) && okProm(l));
     const t = v2Stats(L, B, T);
+    const q = $('#r-busca').value.trim().toLowerCase(); const okBusca = (l) => !q || [l.canal, l.codigo, l.loja, l.cidade, l.uf].join(' ').toLowerCase().includes(q);
     const F = L.filter((l) => l._st.s === 'p' && l._st.why !== 'aguard'), W = L.filter((l) => l._st.pend.length), A = L.filter((l) => l._st.s === 'a');
-    resumoVisivel = { R: [], A: tp === 'v' ? [] : A, V: tp === 'a' ? [] : F, lojaDe };
+    resumoVisivel = { R: [], A: tp === 'v' || tp === 't' ? [] : A.filter(okBusca), V: tp === 'a' || tp === 't' ? [] : F.filter(okBusca), lojaDe };
     // ---- números + cards por categoria ----
     const g = $('#r-graf'); g.replaceChildren(); g.hidden = false; g.style.cssText = 'margin:12px 0';
     const pc = (v) => t.n ? Math.round(v * 100 / t.n) : 0;
@@ -1663,17 +1676,21 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     const promCel = (l) => { const pm = promotorDe(l); if (!pm) return '—'; const pl = el('span', 'pb', pm.tipo); if (pm.tipo === 'Fixo') { pl.style.background = '#e3f4e8'; pl.style.color = '#1d6b3a'; } else if (pm.tipo === 'Híbrido') { pl.style.background = '#fff4d6'; pl.style.color = '#6b4e00'; } return pl; };
     const tag = (txt, bg, cor) => { const x = el('span', 'pb', txt); x.style.background = bg; x.style.color = cor; return x; };
     const sitP = (l) => { const st = l._st; const m = { vencida: '⌛ Foto vencida em ' + fdia(st.venceu) + ' · 照片过期', apvenc: '⏰ Apontamento não corrigido (venceu ' + fdia(st.venceu) + ') · 问题未整改', reprov: '↺ Reprovada · reenviar · 重新提交', nunca: '⛔ Não enviou · 未提交' }[st.why] || '⛔ Não enviou · 未提交'; return tag(m, '#fde8e8', '#a32727'); };
+    const hist = (l) => { const b = el('button', 'btn', 'Histórico · 记录'); b.type = 'button'; b.style.whiteSpace = 'nowrap'; b.addEventListener('click', () => v2Historico(l, B)); return b; };
     const borda = (id, cor) => { const s0 = document.getElementById(id); if (s0) s0.style.borderLeft = '5px solid ' + cor; };
-    if (tp !== 'a') { secao('r-sec-v', 'Lojas com foto pendente · 未上传照片', ['Loja · 门店', 'Categoria', 'Cidade / UF · 城市/州', 'Promotor · 促销员', 'Situação · 状态', 'Anotação · 备注'],
-      F.slice().sort(ordUF).map((l) => [nomeL(l), catTag(l), cid(l), promCel(l), sitP(l), l.observacao || '']), 'Nenhuma loja com foto pendente. 👏 · 无待上传门店'); borda('r-sec-v', '#d64545');
+    if (tp === 't') { const sitT = (l) => l._st.pend.length ? tag('⏳ Aguardando aprovação · 待审核', '#eef3fc', '#2c4a7a') : l._st.s === 'o' ? tag('✓ OK · 合格', '#e3f4e8', '#1d6b3a') : l._st.s === 'a' ? tag('Com apontamento · 有问题', '#fff4d6', '#6b4e00') : sitP(l);
+      secao('r-sec-t', 'Todas as lojas · 全部门店', ['Loja · 门店', 'Categoria', 'Cidade / UF · 城市/州', 'Promotor · 促销员', 'Situação · 状态', 'Última aprovação · 最近通过', 'Histórico · 记录'],
+        L.filter(okBusca).sort((a, b) => ordUF(a, b) || nomeL(a).localeCompare(nomeL(b))).map((l) => [nomeL(l), catTag(l), cid(l), promCel(l), sitT(l), l._st.u && l._st.u.st !== 'R' ? fdia(l._st.u.d) : '—', hist(l)]), 'Nenhuma loja encontrada. · 无门店'); }
+    if (tp !== 'a' && tp !== 't') { secao('r-sec-v', 'Lojas com foto pendente · 未上传照片', ['Loja · 门店', 'Categoria', 'Cidade / UF · 城市/州', 'Promotor · 促销员', 'Situação · 状态', 'Anotação · 备注', 'Histórico · 记录'],
+      F.filter(okBusca).sort(ordUF).map((l) => [nomeL(l), catTag(l), cid(l), promCel(l), sitP(l), l.observacao || '', hist(l)]), 'Nenhuma loja com foto pendente. 👏 · 无待上传门店'); borda('r-sec-v', '#d64545');
       const dd = (d) => Math.floor((T - d) / DIA_MS);
-      secao('r-sec-w', 'Enviadas, aguardando nossa aprovação · 已提交待审核', ['Loja · 门店', 'Categoria', 'Cidade / UF · 城市/州', 'Promotor · 促销员', 'Enviada em · 提交日期', 'Situação · 状态'],
-        W.slice().sort((a, b) => a._st.pend[0].d - b._st.pend[0].d).map((l) => { const d0 = l._st.pend[0].d, n = dd(d0); return [nomeL(l), catTag(l), cid(l), promCel(l), fdia(d0), tag('⏳ há ' + (n <= 0 ? 'menos de 1 dia' : n + (n === 1 ? ' dia' : ' dias')) + ' · 待审核', '#eef3fc', '#2c4a7a')]; }),
+      secao('r-sec-w', 'Enviadas, aguardando nossa aprovação · 已提交待审核', ['Loja · 门店', 'Categoria', 'Cidade / UF · 城市/州', 'Promotor · 促销员', 'Enviada em · 提交日期', 'Situação · 状态', 'Histórico · 记录'],
+        W.filter(okBusca).sort((a, b) => a._st.pend[0].d - b._st.pend[0].d).map((l) => { const d0 = l._st.pend[0].d, n = dd(d0); return [nomeL(l), catTag(l), cid(l), promCel(l), fdia(d0), tag('⏳ há ' + (n <= 0 ? 'menos de 1 dia' : n + (n === 1 ? ' dia' : ' dias')) + ' · 待审核', '#eef3fc', '#2c4a7a'), hist(l)]; }),
         'Nenhuma foto esperando aprovação. · 无待审核'); borda('r-sec-w', '#3b6fd1'); }
-    if (tp !== 'v') { secao('r-sec-a', 'Lojas com apontamento de VM · 有陈列问题', ['Loja · 门店', 'Categoria', 'Cidade / UF · 城市/州', 'Promotor · 促销员', 'Apontamentos · 问题', 'Prazo para corrigir · 整改期限', 'Anotação · 备注', 'Fotos · 照片'],
-      A.slice().sort((a, b) => a._st.vence - b._st.vence).map((l) => { const st = l._st, n = Math.ceil((st.vence - T) / DIA_MS); const f = document.createDocumentFragment(); st.u.mot.map(apZh).forEach((p) => f.appendChild(el('span', 'pb', p)));
+    if (tp !== 'v' && tp !== 't') { secao('r-sec-a', 'Lojas com apontamento de VM · 有陈列问题', ['Loja · 门店', 'Categoria', 'Cidade / UF · 城市/州', 'Promotor · 促销员', 'Apontamentos · 问题', 'Prazo para corrigir · 整改期限', 'Anotação · 备注', 'Fotos · 照片', 'Histórico · 记录'],
+      A.filter(okBusca).sort((a, b) => a._st.vence - b._st.vence).map((l) => { const st = l._st, n = Math.ceil((st.vence - T) / DIA_MS); const f = document.createDocumentFragment(); st.u.mot.map(apZh).forEach((p) => f.appendChild(el('span', 'pb', p)));
         const pz = n <= 2 ? tag('⏰ até ' + fdia(new Date(st.vence - 1)) + ' · ' + (n <= 1 ? 'último dia' : 'vence em ' + n + ' dias'), '#fde8e8', '#a32727') : tag('até ' + fdia(new Date(st.vence - 1)) + ' · faltam ' + n + ' dias', '#fff4d6', '#6b4e00');
-        return [nomeL(l), catTag(l), cid(l), promCel(l), f, pz, st.u.obs && !OBS_GENERICA.test(st.u.obs) ? st.u.obs : (l.observacao || ''), botaoFotosResumo(l, ap, lojaDe)]; }),
+        return [nomeL(l), catTag(l), cid(l), promCel(l), f, pz, st.u.obs && !OBS_GENERICA.test(st.u.obs) ? st.u.obs : (l.observacao || ''), botaoFotosResumo(l, ap, lojaDe), hist(l)]; }),
       'Nenhuma loja com apontamento no prazo. · 无问题门店'); borda('r-sec-a', '#e0a100'); }
   }
   // Resumo: só lojas com mesa de experiência (tipo de mesa marcado) e lojas das operadoras (form Checklist Fast/Operadoras)
@@ -1736,13 +1753,13 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       const row = el('tr', 'r-fotos'); const td = el('td'); td.colSpan = tr.children.length; td.style.background = 'var(--accent-soft, #eef7f1)';
       const cab = el('p', 'note', 'Foto aprovada em (通过日期) ' + fmtD(env.d) + '. Apontamentos (问题): ' + (apsR(l).map(apZh).join(', ') || '—') + (' · Anotação (备注): ' + anotResumo(l, ap, lojaDe)));
       const g = el('div'); g.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:8px';
-      env.fotos.forEach((ft) => {
+      const urlsG = []; env.fotos.forEach((ft, ix) => {
         const fig = el('figure'); fig.style.margin = '0';
         const bx = el('div'); bx.style.cssText = 'aspect-ratio:3/4;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--muted);cursor:zoom-in';
         bx.textContent = 'Carregando…';
         const cap = el('figcaption', 'note', String(ft.label || 'Foto · 照片')); cap.style.marginTop = '4px';
         if (ft.feishu_url) { const a = el('a', null, ' · original no Feishu · 原图'); a.href = ft.feishu_url; a.target = '_blank'; a.rel = 'noopener'; cap.appendChild(a); }
-        if (ft.path) loadPhoto(ft).then((u) => { if (!bx.isConnected) return; bx.replaceChildren(); const im = el('img'); im.src = u; im.alt = ft.label || 'Foto'; im.style.cssText = 'width:100%;height:100%;object-fit:cover'; bx.appendChild(im); bx.addEventListener('click', () => lightbox(u)); })
+        if (ft.path) loadPhoto(ft).then((u) => { if (!bx.isConnected) return; bx.replaceChildren(); const im = el('img'); im.src = u; im.alt = ft.label || 'Foto'; im.style.cssText = 'width:100%;height:100%;object-fit:cover'; bx.appendChild(im); bx.addEventListener('click', () => lightbox(u, urlsG)); urlsG[ix] = u; })
           .catch(() => { bx.textContent = 'Foto indisponível · 照片不可用'; bx.style.cursor = 'default'; });
         else { bx.textContent = 'Foto só no Feishu · 照片在飞书'; bx.style.cursor = 'default'; }
         fig.append(bx, cap); g.appendChild(fig);
@@ -1757,7 +1774,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
       const h = el('div'); h.style.cssText = 'padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap'; h.appendChild(el('b', null, titulo + ' — ' + linhas.length)); sec.appendChild(h);
       // texto para colar no WhatsApp / Feishu (lido antes de as etiquetas irem para a tabela)
       const txtCel = (v) => (v instanceof Node ? [...v.childNodes].map((n) => n.textContent.trim()).filter(Boolean).join(', ') : String(v == null ? '' : v).trim());
-      const txt = '*' + titulo.split(' · ')[0] + ' — ' + linhas.length + '*' + (linhas.length ? '\n' + linhas.map((cells) => '• ' + cells.map((v, i) => { if (/^Fotos/.test(cols[i])) return ''; const t = txtCel(v); return !t || t === '—' ? '' : i < 2 ? t : cols[i] + ': ' + t; }).filter(Boolean).join(' — ')).join('\n') : '');
+      const txt = '*' + titulo.split(' · ')[0] + ' — ' + linhas.length + '*' + (linhas.length ? '\n' + linhas.map((cells) => '• ' + cells.map((v, i) => { if (/^(Fotos|Histórico)/.test(cols[i])) return ''; const t = txtCel(v); return !t || t === '—' ? '' : i < 2 ? t : cols[i] + ': ' + t; }).filter(Boolean).join(' — ')).join('\n') : '');
       resumoTextos.push(txt);
       if (linhas.length) { const cp = el('button', 'btn', 'Copiar lista · 复制'); cp.type = 'button'; cp.addEventListener('click', () => copiarTxt(cp, txt)); h.appendChild(cp); }
       if (!linhas.length) { sec.appendChild(el('p', 'note', vazio)); sec.lastChild.style.padding = '0 12px 12px'; box.appendChild(sec); return; }
@@ -2389,13 +2406,21 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     photoCache.set(p.path, pr); pr.catch(() => photoCache.delete(p.path));
     return pr;
   }
-  function lightbox(url) {
-    const o = el('div', 'light'); o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Foto ampliada'); o.tabIndex = -1;
-    const img = el('img'); img.src = url; img.alt = 'Foto ampliada'; o.appendChild(img);
-    const close = () => { o.remove(); document.removeEventListener('keydown', esc); };
-    const esc = (e) => { if (e.key === 'Escape') close(); };
-    o.addEventListener('click', close); document.addEventListener('keydown', esc);
-    document.body.appendChild(o); o.focus();
+  // foto ampliada: abre por cima de tudo (inclusive do Histórico); setas ← → trocam de foto, Esc fecha
+  function lightbox(url, lista) {
+    const urls = (lista || []).filter(Boolean); if (!urls.includes(url)) urls.unshift(url); let i = urls.indexOf(url);
+    const o = el('dialog', 'light'); o.setAttribute('aria-label', 'Foto ampliada');
+    const img = el('img'); img.alt = 'Foto ampliada';
+    const bt = (cls, txt, lab, fn) => { const b = el('button', cls, txt); b.type = 'button'; b.setAttribute('aria-label', lab); b.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); return b; };
+    const n = el('span', 'lb-n');
+    const go = (k) => { i = (i + k + urls.length) % urls.length; img.src = urls[i]; n.textContent = (i + 1) + ' / ' + urls.length; };
+    const prev = bt('lb-nav lb-prev', '‹', 'Foto anterior', () => go(-1)), next = bt('lb-nav lb-next', '›', 'Próxima foto', () => go(1));
+    o.append(img, bt('lb-x', '✕', 'Fechar', () => o.close()));
+    if (urls.length > 1) o.append(prev, next, n);
+    o.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } });
+    o.addEventListener('click', (e) => { if (e.target === o || e.target === img) o.close(); });
+    o.addEventListener('close', () => o.remove());
+    go(0); document.body.appendChild(o); o.showModal();
   }
 
 
@@ -2612,7 +2637,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   ['#f-form', '#f-canal', '#f-uf'].forEach((s) => $(s).addEventListener('change', render));
   $('#f-q').addEventListener('input', render);
   $('#i-nova').addEventListener('click', () => formInst({})); ['#i-canal', '#i-uf', '#i-tipo'].forEach((x) => $(x).addEventListener('change', renderInst)); $('#i-q').addEventListener('input', renderInst);
-  $('#r-reg').addEventListener('change', loadResumo); $('#r-canal').addEventListener('change', renderResumo); $('#r-tipo').addEventListener('change', renderResumo); $('#r-prom').addEventListener('change', renderResumo); $('#r-csv').addEventListener('click', baixarResumo); $('#r-copy').addEventListener('click', copiarResumo);
+  $('#r-reg').addEventListener('change', loadResumo); $('#r-canal').addEventListener('change', renderResumo); $('#r-tipo').addEventListener('change', renderResumo); $('#r-busca').addEventListener('input', renderResumo); $('#r-prom').addEventListener('change', renderResumo); $('#r-csv').addEventListener('click', baixarResumo); $('#r-copy').addEventListener('click', copiarResumo);
   $('#c-q').addEventListener('input', renderBusca); ['#c-reg', '#c-canal', '#c-tipo'].forEach((x) => $(x).addEventListener('change', renderRel)); $('#c-csv').addEventListener('click', baixarRel);
   $('#n-uf').addEventListener('change', renderNovas); $('#n-canal').addEventListener('change', renderNovas); $('#n-csv').addEventListener('click', baixarCsv);
   try { if (localStorage.getItem('vm-soultimo') === '0') $('#f-ultimo').checked = false; } catch (e) {}
