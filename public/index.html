@@ -943,7 +943,7 @@ h1{color:var(--accent)} h2{color:var(--accent)}
   // apontamentos que mais temos: o da planilha do Feishu + o marcado no site ("Aprovar com apontamento"), com os nomes unificados
   const V2_APNOME = { 'Foto ruim ou incompleta': 'Foto fora do padrão', 'Telas apagadas (demo)': 'Sem modo demo', 'Canvas errado ou antigo': 'Material / canvas', 'Sem mesa OPPO': 'Sem mesa / sem espaço', 'Sem tag verde / preço': 'Sem tag verde / preço', 'Faltando aparelho': 'Faltando aparelho' };
   const v2ApDe = (l) => { const set = new Set(String(l.apontamento || '').split(/;\s*/).map((t) => t.trim()).filter(Boolean));
-    if (l._st && l._st.s === 'a') l._st.u.mot.forEach((m) => { if (m !== 'Outro') set.add(V2_APNOME[m] || m); }); return [...set]; };
+    if (l._st && l._st.s === 'a') l._st.u.mot.forEach((m) => { if (m !== 'Outro') set.add(V2_APNOME[m] || m); }); set.delete('Sem mesa / sem espaço'); return [...set]; };   // sem mesa não é erro de VM: fica fora dos apontamentos
   function v2Apontamentos(L) {
     const por = new Map(); L.forEach((l) => v2ApDe(l).forEach((m) => { if (!por.has(m)) por.set(m, []); por.get(m).push(l); }));
     const top = [...por.entries()].sort((a, b) => b[1].length - a[1].length); const nl = L.filter((l) => v2ApDe(l).length).length;
@@ -2400,10 +2400,15 @@ h1{color:var(--accent)} h2{color:var(--accent)}
     const k1 = el('kbd', null, 'A'); const k2 = el('kbd', null, 'R'); acts.append(k1, document.createTextNode(' aprovar, '), k2, document.createTextNode(' reprovar'));
     dec.append(el('span', 'note', 'Reprovar: marque ao menos um motivo. Aprovar com ressalva: marque os itens e/ou escreva a observação — viram a anotação da loja no Feishu (apontamento). · 有问题请勾选'), rs, ta, acts);
     d.appendChild(dec);
-    ok.addEventListener('click', () => decide(r, 'Aprovado', [...rs.querySelectorAll('input:checked')].map((x) => x.value), ta.value, [ok, no], info));   // caixas marcadas = aprovado com ressalva
+    // "Outro" marcado: a observação passa a ser obrigatória (para a loja saber o que corrigir)
+    const outroSemTexto = (ms) => { if (!ms.includes('Outro') || ta.value.trim()) return false; info.textContent = 'Você marcou "Outro": escreva na observação o que está errado. · 选择“其他”时请填写备注'; ta.style.borderColor = '#d64545'; ta.focus(); return true; };
+    rs.addEventListener('change', () => { const o = !!rs.querySelector('input[value="Outro"]:checked'); ta.placeholder = o ? 'Obrigatório: escreva o que está errado (você marcou "Outro") · 必填' : 'Observação (opcional) — vai para a anotação da loja no Feishu · 备注'; if (!o) ta.style.borderColor = ''; });
+    ta.addEventListener('input', () => { if (ta.value.trim()) ta.style.borderColor = ''; });
+    ok.addEventListener('click', () => { const ms = [...rs.querySelectorAll('input:checked')].map((x) => x.value); if (outroSemTexto(ms)) return; decide(r, 'Aprovado', ms, ta.value, [ok, no], info); });   // caixas marcadas = aprovado com ressalva
     no.addEventListener('click', () => {
       const ms = [...rs.querySelectorAll('input:checked')].map((x) => x.value);
       if (!ms.length) { info.textContent = 'Marque pelo menos um motivo para reprovar.'; return; }
+      if (outroSemTexto(ms)) return;
       decide(r, 'Reprovado', ms, ta.value, [ok, no], info);
     });
   }
